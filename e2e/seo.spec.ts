@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-const routes = ['/', '/features', '/pricing', '/contact', '/privacy'];
+const routes = ['/', '/features', '/pricing', '/contact', '/privacy', '/terms'];
 
 for (const route of routes) {
   test(`${route || '/'} has title, description, canonical, and OG/Twitter tags`, async ({

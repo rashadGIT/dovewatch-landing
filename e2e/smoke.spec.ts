@@ -25,7 +25,9 @@ test('homepage loads and nav moves between the two real pages', async ({ page })
   const nav = page.getByRole('banner').getByRole('navigation');
   await nav.getByRole('link', { name: 'Features' }).click();
   await expect(page).toHaveURL(/\/features/);
-  await expect(page.getByRole('heading', { name: /Everything a funeral home needs/i })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { name: /Everything a funeral home needs/i }),
+  ).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Features' })).toHaveAttribute('aria-current', 'page');
 
   await nav.getByRole('link', { name: 'Pricing' }).click();
@@ -45,13 +47,13 @@ test('Sign In is the only header CTA, and every hero CTA points somewhere real',
 }) => {
   await page.goto('/');
 
-  await expect(page.getByRole('link', { name: 'Sign In' })).toHaveAttribute(
-    'href',
-    appLinks.login,
-  );
+  await expect(page.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', appLinks.login);
   await expect(page.getByRole('link', { name: 'Get Started' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'See Pricing' })).toHaveAttribute('href', '/pricing');
-  await expect(page.getByRole('link', { name: 'Talk to Sales' })).toHaveAttribute('href', '/contact');
+  await expect(page.getByRole('link', { name: 'Talk to Sales' })).toHaveAttribute(
+    'href',
+    '/contact',
+  );
 });
 
 test('pricing plan cards link to signup with the right plan', async ({ page }) => {
@@ -67,7 +69,10 @@ test('pricing plan cards link to signup with the right plan', async ({ page }) =
     appLinks.planSignup('growth'),
   );
   await expect(page.getByText('Most popular')).toBeVisible();
-  await expect(page.getByRole('link', { name: 'Contact Sales' })).toHaveAttribute('href', '/contact');
+  await expect(page.getByRole('link', { name: 'Contact Sales' })).toHaveAttribute(
+    'href',
+    '/contact',
+  );
   await expect(page.getByRole('link', { name: 'Sign In' }).last()).toHaveAttribute(
     'href',
     appLinks.login,
@@ -89,4 +94,27 @@ test('contact form submits to the backend and shows a success state', async ({ p
     'href',
     '/pricing',
   );
+});
+
+test('footer links reach the terms of service and privacy policy', async ({ page }) => {
+  await mockPlansApi(page);
+  await page.goto('/');
+  // The cookie banner is fixed over the footer until a visitor answers it.
+  await page.getByRole('button', { name: 'Decline' }).click();
+
+  const footer = page.getByRole('contentinfo');
+  await footer.getByRole('link', { name: 'Terms' }).click();
+  await expect(page).toHaveURL(/\/terms$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Terms of Service' })).toBeVisible();
+
+  await page
+    .getByRole('navigation', { name: 'On this page' })
+    .getByRole('link', { name: /Your data/ })
+    .click();
+  await expect(page).toHaveURL(/\/terms#data$/);
+  await expect(page.getByRole('heading', { level: 2, name: /Your data/ })).toBeInViewport();
+
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Privacy' }).click();
+  await expect(page).toHaveURL(/\/privacy$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
 });
