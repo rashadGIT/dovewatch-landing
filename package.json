@@ -16,7 +16,7 @@
   "dependencies": {
     "@rashadgit/shared-types": "^0.3.0",
     "lucide-react": "^1.47.0",
-    "next": "^16.3.4",
+    "next": "^16.3.8",
     "react": "^19.2.7",
     "react-dom": "^19.3.0"
   },
@@ -30,7 +30,7 @@
     "@types/node": "^26",
     "@types/react": "^19",
     "@types/react-dom": "^19",
-    "concurrently": "^9.1.2",
+    "concurrently": "^10.0.5",
     "eslint": "^9.39.5",
     "eslint-config-next": "^16.3.4",
     "jest": "^30.5.2",
