@@ -19,6 +19,12 @@ updates:
       - dependency-name: eslint
         update-types: [version-update:semver-major]
     groups:
+      # react and react-dom must be the exact same version or React throws
+      # at load time, so they always move together.
+      react:
+        patterns:
+          - react
+          - react-dom
       types:
         patterns:
           - "@types/*"
