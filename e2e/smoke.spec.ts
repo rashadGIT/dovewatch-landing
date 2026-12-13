@@ -42,6 +42,16 @@ test('homepage loads and nav moves between the two real pages', async ({ page })
   await expect(page.getByRole('button', { name: 'Send to sales' })).toBeVisible();
 });
 
+test('home shows the price transparency section and sample price list', async ({ page }) => {
+  await page.goto('/');
+
+  await expect(page.getByRole('heading', { name: 'Your prices, in the open' })).toBeVisible();
+  const sample = page.getByRole('group', { name: 'Sample price list' });
+  await expect(sample).toBeVisible();
+  await expect(sample.getByText('Non-declinable')).toBeVisible();
+  await expect(sample.getByRole('heading', { name: 'Cash Advance Items' })).toBeVisible();
+});
+
 test('Sign In is the only header CTA, and every hero CTA points somewhere real', async ({
   page,
 }) => {

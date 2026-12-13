@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ClipboardList, FolderKanban, ShieldCheck, HeartHandshake } from 'lucide-react';
+import { ClipboardList, FolderKanban, ShieldCheck, HeartHandshake, Check } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
 import { ButtonLink } from '@/components/ui/button';
+import { PriceListPreview } from '@/components/price-list-preview';
 
 export const metadata: Metadata = {
   description:
-    'Digital intake, case management, task checklists, e-signatures, FTC GPL compliance, and grief follow-ups for independent funeral homes.',
+    'Digital intake, case management, task checklists, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups for independent funeral homes.',
   alternates: { canonical: '/' },
 };
 
@@ -24,14 +25,20 @@ const highlights = [
   },
   {
     icon: ShieldCheck,
-    title: 'FTC GPL compliance',
-    body: 'Generate a compliant General Price List automatically from your price list, every time.',
+    title: 'General Price List, online',
+    body: 'Built from your price list, published on your own price page, and organized around the FTC Funeral Rule.',
   },
   {
     icon: HeartHandshake,
     title: 'Grief follow-ups',
     body: 'Automatic 1-week, 1-month, 6-month, and 1-year check-ins with every family you serve.',
   },
+];
+
+const priceTransparencyPoints = [
+  'A public price list page for your home, ready to link from your website.',
+  'Every published price list is dated and kept, so you can show which prices were in effect on any date.',
+  'Your basic services fee and cash advance items get their own labels and sections, using the Funeral Rule\'s terms.',
 ];
 
 const steps = [
@@ -48,7 +55,7 @@ const steps = [
   {
     number: '3',
     title: 'DoveWatch handles what comes after',
-    body: 'The GPL, follow-up emails, and compliance paperwork generate themselves — nothing falls through.',
+    body: 'The price list, follow-up emails, and paperwork generate themselves — nothing falls through.',
   },
 ];
 
@@ -70,8 +77,8 @@ export default function HomePage() {
             Funeral home operations, without the paperwork
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            DoveWatch brings intake, case management, e-signatures, and compliance into one system
-            built for independent funeral homes.
+            DoveWatch brings intake, case management, e-signatures, and your price list into one
+            system built for independent funeral homes.
           </p>
           <div className="mt-8 flex items-center justify-center gap-3">
             <ButtonLink href="/pricing">See Pricing</ButtonLink>
@@ -98,6 +105,23 @@ export default function HomePage() {
           <Link href="/features" className="text-sm font-medium text-primary hover:underline">
             See all features &rarr;
           </Link>
+        </div>
+      </Section>
+
+      <Section className="border-t border-border">
+        <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
+          <div>
+            <h2 className="text-2xl font-semibold text-foreground">Your prices, in the open</h2>
+            <ul className="mt-6 space-y-4">
+              {priceTransparencyPoints.map((point) => (
+                <li key={point} className="flex gap-3 text-base text-muted-foreground">
+                  <Check className="mt-1 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                  <span>{point}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <PriceListPreview />
         </div>
       </Section>
 

@@ -7,7 +7,7 @@ import './globals.css';
 
 const SITE_URL = 'https://dovewatch.com';
 const SITE_DESCRIPTION =
-  'Digital intake, case management, task checklists, e-signatures, FTC GPL compliance, and grief follow-ups for independent funeral homes.';
+  'Digital intake, case management, task checklists, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups for independent funeral homes.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
