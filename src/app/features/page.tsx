@@ -14,7 +14,7 @@ import { ButtonLink } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: 'Features',
   description:
-    'Digital intake, case management, task checklists, e-signatures, FTC GPL compliance, and grief follow-ups — everything an independent funeral home needs in one system.',
+    'Digital intake, case management, task checklists, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups — everything an independent funeral home needs in one system.',
   alternates: { canonical: '/features' },
 };
 
@@ -41,8 +41,8 @@ const features = [
   },
   {
     icon: ShieldCheck,
-    title: 'FTC GPL compliance',
-    body: 'A compliant General Price List is generated straight from your price list — no manual document upkeep.',
+    title: 'General Price List, online',
+    body: 'Built from your price list, published on your own price page, and organized around the FTC Funeral Rule. Every published version is dated and kept, and your basic services fee and cash advance items get their own labels.',
   },
   {
     icon: HeartHandshake,
