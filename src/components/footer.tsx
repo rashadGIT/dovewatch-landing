@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Logo } from './logo';
+import { appLinks } from '@/lib/app-links';
 
 export function Footer() {
   return (
@@ -16,6 +17,9 @@ export function Footer() {
           <Link href="/contact" className="hover:text-foreground">
             Contact
           </Link>
+          <a href={appLinks.vendorJoin} className="hover:text-foreground">
+            For vendors
+          </a>
           <Link href="/terms" className="hover:text-foreground">
             Terms
           </Link>
