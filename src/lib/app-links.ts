@@ -18,4 +18,6 @@ export const appLinks = {
   // frontend/src/app/signup/plan/page.tsx's own
   // router.push(`/signup/account?plan=${tier}`).
   planSignup: (tier: string) => `${APP_ORIGIN}/signup/account?plan=${tier}`,
+  // Public vendor self-join form (frontend/src/app/network-contractors/join).
+  vendorJoin: `${APP_ORIGIN}/network-contractors/join`,
 } as const;

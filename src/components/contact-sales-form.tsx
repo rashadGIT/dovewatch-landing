@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { submitContactSales } from '@/lib/contact-sales-api';
+import { COMPETITOR_PRODUCTS, type CompetitorProduct } from '@/lib/competitors';
 import { trackEvent } from '@/lib/analytics';
 
 // Mirrors frontend/src/app/contact-sales/page.tsx's fields and copy,
@@ -14,6 +15,7 @@ export function ContactSalesForm() {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [previousSoftware, setPreviousSoftware] = useState<CompetitorProduct | ''>('');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -28,6 +30,14 @@ export function ContactSalesForm() {
         funeralHomeName: String(data.get('funeralHomeName') ?? ''),
         locationCount: Number(data.get('locationCount')),
         message: String(data.get('message') ?? '') || undefined,
+        previousSoftware: previousSoftware || undefined,
+        previousSoftwareOther:
+          previousSoftware === 'other'
+            ? String(data.get('previousSoftwareOther') ?? '').trim() || undefined
+            : undefined,
+        painPoint: previousSoftware
+          ? String(data.get('painPoint') ?? '').trim() || undefined
+          : undefined,
       });
       setSubmitted(true);
       trackEvent('contact_sales_submit');
@@ -84,6 +94,47 @@ export function ContactSalesForm() {
         </label>
         <Input id="locationCount" name="locationCount" type="number" min={1} required />
       </div>
+
+      <div className="space-y-1.5">
+        <label htmlFor="previousSoftware" className="text-sm font-medium text-foreground">
+          What do you use today? (optional)
+        </label>
+        <select
+          id="previousSoftware"
+          name="previousSoftware"
+          value={previousSoftware}
+          onChange={(e) => setPreviousSoftware(e.target.value as CompetitorProduct | '')}
+          className="flex w-full rounded-md border border-input bg-background px-3 py-2 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <option value="">Choose one</option>
+          {COMPETITOR_PRODUCTS.map((p) => (
+            <option key={p.value} value={p.value}>
+              {p.label}
+            </option>
+          ))}
+        </select>
+        <p className="text-xs text-muted-foreground">
+          Optional — helps us build what independent homes need.
+        </p>
+      </div>
+
+      {previousSoftware === 'other' && (
+        <div className="space-y-1.5">
+          <label htmlFor="previousSoftwareOther" className="text-sm font-medium text-foreground">
+            Which software?
+          </label>
+          <Input id="previousSoftwareOther" name="previousSoftwareOther" maxLength={80} required />
+        </div>
+      )}
+
+      {previousSoftware && (
+        <div className="space-y-1.5">
+          <label htmlFor="painPoint" className="text-sm font-medium text-foreground">
+            What&apos;s one thing you&apos;d fix about it? (optional)
+          </label>
+          <Textarea id="painPoint" name="painPoint" rows={3} maxLength={1000} />
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <label htmlFor="message" className="text-sm font-medium text-foreground">

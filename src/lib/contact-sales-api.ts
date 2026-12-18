@@ -1,4 +1,5 @@
 import type { IContactSalesRequest } from '@rashadgit/shared-types';
+import type { CompetitorProduct } from './competitors';
 
 // Submits directly to the same backend endpoint app.dovewatch.com/contact-sales
 // posts to (backend/src/modules/contact-sales), so the lead form lives on
@@ -8,8 +9,18 @@ const API_ORIGIN = process.env.NEXT_PUBLIC_API_ORIGIN ?? 'https://api.dovewatch.
 
 // IContactSalesRequest is the shared source of truth for this shape (also
 // used by backend's CreateContactSalesDto and frontend's
-// lib/api/contact-sales.ts) — see packages/shared-types.
-export async function submitContactSales(dto: IContactSalesRequest): Promise<void> {
+// lib/api/contact-sales.ts) — see packages/shared-types. The optional
+// "what do you use today" fields are a local extension until they move into
+// shared-types at its next release.
+export interface ContactSalesExtras {
+  previousSoftware?: CompetitorProduct;
+  previousSoftwareOther?: string;
+  painPoint?: string;
+}
+
+export async function submitContactSales(
+  dto: IContactSalesRequest & ContactSalesExtras,
+): Promise<void> {
   const res = await fetch(`${API_ORIGIN}/contact-sales`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

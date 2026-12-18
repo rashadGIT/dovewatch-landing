@@ -97,7 +97,14 @@ test('contact form submits to the backend and shows a success state', async ({ p
   await page.getByLabel('Work email').fill('jane@example.com');
   await page.getByLabel('Funeral home name').fill('Doe Family Funeral Home');
   await page.getByLabel('Number of locations').fill('5');
+  await page.getByLabel(/What do you use today/).selectOption('osiris');
+  await page.getByLabel(/one thing you'd fix/).fill('Reports take forever');
+  const request = page.waitForRequest('**/contact-sales');
   await page.getByRole('button', { name: 'Send to sales' }).click();
+  expect((await request).postDataJSON()).toMatchObject({
+    previousSoftware: 'osiris',
+    painPoint: 'Reports take forever',
+  });
 
   await expect(page.getByText('Request received')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Back to pricing' })).toHaveAttribute(

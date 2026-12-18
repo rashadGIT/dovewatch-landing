@@ -17,4 +17,13 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
   });
+
+  it('links vendors to the app\'s Contractor Network join page', () => {
+    render(<Footer />);
+
+    expect(screen.getByRole('link', { name: 'For vendors' })).toHaveAttribute(
+      'href',
+      expect.stringMatching(/\/network-contractors\/join$/),
+    );
+  });
 });
