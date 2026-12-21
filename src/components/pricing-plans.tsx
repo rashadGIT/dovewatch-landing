@@ -83,7 +83,6 @@ export function PricingPlans() {
           <ul className="mt-3 space-y-1.5 text-sm text-foreground">
             <FeatureLine>Up to {plan.seatLimit} seats</FeatureLine>
             <FeatureLine>Unlimited cases</FeatureLine>
-            {plan.tier === 'growth' && <FeatureLine>All compliance packs included</FeatureLine>}
           </ul>
           <ButtonLink
             href={appLinks.planSignup(plan.tier)}

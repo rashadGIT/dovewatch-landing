@@ -20,6 +20,9 @@ export function Footer() {
           <a href={appLinks.vendorJoin} className="hover:text-foreground">
             For vendors
           </a>
+          <Link href="/security" className="hover:text-foreground">
+            Security
+          </Link>
           <Link href="/terms" className="hover:text-foreground">
             Terms
           </Link>
