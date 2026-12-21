@@ -135,3 +135,13 @@ test('footer links reach the terms of service and privacy policy', async ({ page
   await expect(page).toHaveURL(/\/privacy$/);
   await expect(page.getByRole('heading', { level: 1, name: 'Privacy Policy' })).toBeVisible();
 });
+
+test('footer link reaches the security and trust page', async ({ page }) => {
+  await mockPlansApi(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Decline' }).click();
+
+  await page.getByRole('contentinfo').getByRole('link', { name: 'Security' }).click();
+  await expect(page).toHaveURL(/\/security$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Security & Trust' })).toBeVisible();
+});

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
 };
 
-const LAST_UPDATED = 'November 28, 2026';
+const LAST_UPDATED = 'December 20, 2026';
 
 // Draft terms written from how the product actually works (billing,
 // Stripe Connect, QuickBooks, retention). Have counsel review before relying
@@ -143,7 +143,7 @@ const SECTIONS: LegalSection[] = [
           technical, and physical safeguards appropriate to its sensitivity.
         </p>
         <p>
-          Deleted records can be recovered for 90 days, after which they may be archived to support
+          A deleted case can be restored for 90 days, after which it may be archived to support
           record-retention obligations and later permanently deleted. You can export your Customer
           Data from Settings at any time, including for 30 days after a cancellation takes effect,
           during which the account is read-only. How we handle personal information is described in
