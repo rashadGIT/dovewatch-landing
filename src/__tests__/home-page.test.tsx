@@ -2,12 +2,43 @@ import { render, screen, within } from '@testing-library/react';
 import HomePage from '@/app/page';
 
 describe('HomePage', () => {
-  it('renders the hero heading', () => {
+  it('leads with never missing a step', () => {
     render(<HomePage />);
 
     expect(
-      screen.getByRole('heading', { name: /Funeral home operations/i }),
+      screen.getByRole('heading', { level: 1, name: 'Never miss a step in a service again.' }),
     ).toBeInTheDocument();
+    expect(screen.getByText(/signed off\s+by your funeral director with a reason/)).toBeInTheDocument();
+  });
+
+  it('shows the checklist, veterans and published price cards, in that order', () => {
+    render(<HomePage />);
+
+    const cardHeadings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((heading) => heading.textContent)
+      .slice(0, 3);
+    expect(cardHeadings).toEqual([
+      'Every required step, done',
+      'Veterans handled properly',
+      'Your prices, published',
+    ]);
+    expect(screen.getByText(/Only a funeral director can sign one off/)).toBeInTheDocument();
+    expect(screen.getByText(/VA steps are added to its checklist/)).toBeInTheDocument();
+  });
+
+  it('no longer leads with a feature list', () => {
+    const { container } = render(<HomePage />);
+
+    expect(container.textContent).not.toMatch(/grief follow-up/i);
+    expect(container.textContent).not.toMatch(/state rules|texas/i);
+  });
+
+  it('says nothing closes half-done and points questions to the contact page', () => {
+    render(<HomePage />);
+
+    expect(screen.getByRole('heading', { name: 'Nothing closes half-done' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', '/contact');
   });
 
   it('links the primary CTA to the pricing page, with no competing Get Started CTA', () => {
@@ -38,6 +69,6 @@ describe('HomePage', () => {
     const { container } = render(<HomePage />);
 
     expect(container.textContent).not.toMatch(/complian/i);
-    expect(screen.getByRole('heading', { name: 'General Price List, online' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Your prices, published' })).toBeInTheDocument();
   });
 });

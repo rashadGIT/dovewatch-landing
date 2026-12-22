@@ -6,6 +6,7 @@ import {
   PenLine,
   ShieldCheck,
   HeartHandshake,
+  Medal,
 } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
@@ -14,15 +15,21 @@ import { ButtonLink } from '@/components/ui/button';
 export const metadata: Metadata = {
   title: 'Features',
   description:
-    'Digital intake, case management, task checklists, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups — everything an independent funeral home needs in one system.',
+    "Checklists that won't let a case close half-done, veteran steps, case management, intake, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups.",
   alternates: { canonical: '/features' },
 };
 
+// The checklist comes first; everything else supports it (docs/13 §7).
 const features = [
   {
-    icon: ClipboardList,
-    title: 'Digital intake',
-    body: 'A guided, mobile-friendly intake form families complete on their own time — no more handwritten packets to re-key.',
+    icon: ListChecks,
+    title: 'Required-step checklists',
+    body: "Each service type has its own checklist. A case can't be closed with a required step still open. Only a funeral director can sign one off, with a written reason kept on the case.",
+  },
+  {
+    icon: Medal,
+    title: 'Veteran steps',
+    body: 'Mark a case as a veteran and the VA steps are added to its checklist automatically.',
   },
   {
     icon: FolderKanban,
@@ -30,9 +37,9 @@ const features = [
     body: 'One shared timeline per case: tasks, deadlines, contacts, and status, visible to every staff member assigned.',
   },
   {
-    icon: ListChecks,
-    title: 'Task checklists',
-    body: 'Templated checklists per service type keep every case on track from first call to final follow-up.',
+    icon: ClipboardList,
+    title: 'Digital intake',
+    body: 'A guided, mobile-friendly intake form families complete on their own time — no more handwritten packets to re-key.',
   },
   {
     icon: PenLine,
@@ -54,14 +61,19 @@ const features = [
 export default function FeaturesPage() {
   return (
     <Section>
-      <h1 className="text-3xl font-semibold text-foreground">Everything a funeral home needs</h1>
+      <h1 className="text-3xl font-semibold text-foreground">What DoveWatch does</h1>
       <p className="mt-2 max-w-2xl text-muted-foreground">
-        DoveWatch replaces the spreadsheets, paper forms, and sticky notes with one system built
-        specifically for how independent funeral homes work.
+        It starts with the checklist. Everything else supports it.
       </p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
-        {features.map((feature) => (
-          <Card key={feature.title} className="transition-shadow hover:shadow-md">
+        {features.map((feature, index) => (
+          <Card
+            key={feature.title}
+            // An odd card count would leave the last one alone at half width.
+            className={`transition-shadow hover:shadow-md ${
+              index === features.length - 1 && features.length % 2 === 1 ? 'sm:col-span-2' : ''
+            }`}
+          >
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <feature.icon className="h-5 w-5" aria-hidden="true" />
             </span>

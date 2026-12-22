@@ -5,11 +5,14 @@ import { appLinks } from '@/lib/app-links';
 export function Footer() {
   return (
     <footer className="border-t border-border">
-      <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground sm:flex-row">
+      <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground lg:flex-row">
         <Logo className="text-sm" />
         <nav className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
           <Link href="/features" className="hover:text-foreground">
             Features
+          </Link>
+          <Link href="/why-dovewatch" className="hover:text-foreground">
+            Why DoveWatch
           </Link>
           <Link href="/pricing" className="hover:text-foreground">
             Pricing
