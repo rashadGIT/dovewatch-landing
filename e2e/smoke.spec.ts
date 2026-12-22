@@ -10,8 +10,21 @@ async function mockPlansApi(page: Page) {
     route.fulfill({
       contentType: 'application/json',
       body: JSON.stringify([
-        { tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5 },
-        { tier: 'growth', label: 'Growth', priceCents: 24900, seatLimit: 15, popular: true },
+        {
+          tier: 'starter',
+          label: 'Starter',
+          priceCents: 9900,
+          seatLimit: 5,
+          features: ['Required-step checklists', 'Intake, cases and e-signatures'],
+        },
+        {
+          tier: 'growth',
+          label: 'Growth',
+          priceCents: 24900,
+          seatLimit: 15,
+          popular: true,
+          features: ['Everything in Starter', 'Multi-location', 'Analytics and benchmarks', 'Tribute videos'],
+        },
       ]),
     }),
   );
@@ -107,6 +120,8 @@ test('pricing plan cards link to signup with the right plan', async ({ page }) =
     appLinks.planSignup('growth'),
   );
   await expect(page.getByText('Most popular')).toBeVisible();
+  await expect(page.getByText('Tribute videos', { exact: true })).toBeVisible();
+  await expect(page.getByText('Required-step checklists', { exact: true })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Contact Sales' })).toHaveAttribute(
     'href',
     '/contact',
