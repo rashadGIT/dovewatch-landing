@@ -10,6 +10,8 @@ export interface PlanCatalogEntry {
   priceCents: number;
   seatLimit: number;
   popular?: boolean;
+  /** What the plan includes. Optional: an older API leaves it out. */
+  features?: string[];
 }
 
 export async function getPlans(): Promise<PlanCatalogEntry[]> {
