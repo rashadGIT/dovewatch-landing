@@ -20,15 +20,25 @@ async function mockPlansApi(page: Page) {
 test('homepage loads and nav moves between the two real pages', async ({ page }) => {
   await mockPlansApi(page);
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: /Funeral home operations/i })).toBeVisible();
+  await expect(
+    page.getByRole('heading', { level: 1, name: 'Never miss a step in a service again.' }),
+  ).toBeVisible();
 
-  const nav = page.getByRole('banner').getByRole('navigation');
+  const nav = page.getByRole('banner').getByRole('navigation', { name: 'Main' });
   await nav.getByRole('link', { name: 'Features' }).click();
   await expect(page).toHaveURL(/\/features/);
-  await expect(
-    page.getByRole('heading', { name: /Everything a funeral home needs/i }),
-  ).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'What DoveWatch does' })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Features' })).toHaveAttribute('aria-current', 'page');
+  // The phone menu button is only for narrow screens.
+  await expect(page.getByRole('button', { name: 'Menu' })).toBeHidden();
+
+  await nav.getByRole('link', { name: 'Why DoveWatch' }).click();
+  await expect(page).toHaveURL(/\/why-dovewatch$/);
+  await expect(page.getByRole('heading', { level: 1, name: 'Why DoveWatch' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'Why DoveWatch' })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
 
   await nav.getByRole('link', { name: 'Pricing' }).click();
   await expect(page).toHaveURL(/\/pricing/);
@@ -40,6 +50,24 @@ test('homepage loads and nav moves between the two real pages', async ({ page })
   await expect(page.getByRole('heading', { name: /Contact sales/i })).toBeVisible();
   await expect(nav.getByRole('link', { name: 'Contact' })).toHaveAttribute('aria-current', 'page');
   await expect(page.getByRole('button', { name: 'Send to sales' })).toBeVisible();
+});
+
+test.describe('on a phone', () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test('the menu opens and reaches the Why DoveWatch page', async ({ page }) => {
+    await page.goto('/');
+    const banner = page.getByRole('banner');
+    await expect(banner.getByRole('navigation', { name: 'Main' })).toBeHidden();
+
+    await banner.getByRole('button', { name: 'Menu' }).click();
+    const mobileNav = banner.getByRole('navigation', { name: 'Mobile' });
+    await mobileNav.getByRole('link', { name: 'Why DoveWatch' }).click();
+
+    await expect(page).toHaveURL(/\/why-dovewatch$/);
+    await expect(page.getByRole('heading', { level: 1, name: 'Why DoveWatch' })).toBeVisible();
+    await expect(mobileNav).toHaveCount(0);
+  });
 });
 
 test('home shows the price transparency section and sample price list', async ({ page }) => {

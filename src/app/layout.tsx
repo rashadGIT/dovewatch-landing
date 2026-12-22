@@ -3,27 +3,21 @@ import type { ReactNode } from 'react';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { CookieConsent } from '@/components/cookie-consent';
+import { OG_BASE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
 import './globals.css';
-
-const SITE_URL = 'https://dovewatch.com';
-const SITE_DESCRIPTION =
-  'Digital intake, case management, task checklists, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups for independent funeral homes.';
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'DoveWatch — Funeral Home Operations Software',
+    default: SITE_TITLE,
     template: '%s — DoveWatch',
   },
   description: SITE_DESCRIPTION,
   openGraph: {
-    type: 'website',
-    siteName: 'DoveWatch',
-    locale: 'en_US',
+    ...OG_BASE,
     url: '/',
-    title: 'DoveWatch — Funeral Home Operations Software',
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [{ url: '/opengraph-image.png', width: 1200, height: 630 }],
   },
   twitter: {
     card: 'summary_large_image',

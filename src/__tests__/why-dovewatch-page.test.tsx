@@ -1,0 +1,61 @@
+import { render, screen } from '@testing-library/react';
+import WhyDoveWatchPage, { metadata } from '@/app/why-dovewatch/page';
+import { COMPETITOR_PRODUCTS } from '@/lib/competitors';
+
+// Brand names only: "Paper / spreadsheets" and "Other…" aren't products, and
+// "Tribute (FrontRunner)" is two names.
+const BRAND_NAMES = COMPETITOR_PRODUCTS.filter(
+  (product) => product.value !== 'paper_spreadsheets' && product.value !== 'other',
+).flatMap((product) => product.label.split(/[()]/).map((part) => part.trim()).filter(Boolean));
+
+function escapeRegExp(text: string) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+describe('WhyDoveWatchPage', () => {
+  it('shows the heading, the four reasons and a way to reach us', () => {
+    render(<WhyDoveWatchPage />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Why DoveWatch' })).toBeInTheDocument();
+    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
+      'The parts you use every day',
+      'Built for independent homes',
+      'Nothing to install',
+      'Questions? Talk to us',
+    ]);
+    expect(screen.getByRole('link', { name: 'Send us a note' })).toHaveAttribute(
+      'href',
+      '/contact',
+    );
+    expect(screen.getByRole('link', { name: 'See Pricing' })).toHaveAttribute('href', '/pricing');
+  });
+
+  it('names no competitor', () => {
+    expect(BRAND_NAMES).toEqual(expect.arrayContaining(['Passare', 'Tribute', 'FrontRunner']));
+    const { container } = render(<WhyDoveWatchPage />);
+    const text = [container.textContent, metadata.description, metadata.openGraph?.description].join(' ');
+
+    for (const name of BRAND_NAMES) {
+      // Case-sensitive whole word, so the ordinary word "gather" can't trip it.
+      expect(text).not.toMatch(new RegExp(`\\b${escapeRegExp(name)}\\b`));
+    }
+  });
+
+  it('claims nothing that is not live: no state rules, no compliance', () => {
+    const { container } = render(<WhyDoveWatchPage />);
+
+    expect(container.textContent).not.toMatch(/state rules|texas/i);
+    expect(container.textContent).not.toMatch(/complian/i);
+  });
+
+  it('keeps the shared share image in its own link preview', () => {
+    // Absolute, so the tab doesn't read "Why DoveWatch — DoveWatch".
+    expect(metadata.title).toEqual({ absolute: 'Why DoveWatch' });
+    expect(metadata.alternates).toEqual({ canonical: '/why-dovewatch' });
+    expect(metadata.openGraph).toMatchObject({
+      url: '/why-dovewatch',
+      siteName: 'DoveWatch',
+      images: [expect.objectContaining({ url: '/opengraph-image.png' })],
+    });
+  });
+});
