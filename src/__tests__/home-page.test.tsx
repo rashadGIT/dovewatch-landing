@@ -48,6 +48,12 @@ describe('HomePage', () => {
     expect(screen.queryByRole('link', { name: 'Get Started' })).not.toBeInTheDocument();
   });
 
+  it('offers the 2-minute tour as a secondary CTA', () => {
+    render(<HomePage />);
+
+    expect(screen.getByRole('link', { name: 'Take the 2-minute tour' })).toHaveAttribute('href', '/tour');
+  });
+
   it('shows the price transparency section with a sample price list', () => {
     render(<HomePage />);
 

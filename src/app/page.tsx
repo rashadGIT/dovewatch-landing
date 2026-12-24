@@ -77,8 +77,11 @@ export default function HomePage() {
             DoveWatch won&apos;t let a case close until every required step is done, or signed off
             by your funeral director with a reason.
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <ButtonLink href="/pricing">See Pricing</ButtonLink>
+            <ButtonLink href="/tour" variant="secondary">
+              Take the 2-minute tour
+            </ButtonLink>
             <ButtonLink href="/contact" variant="outline">
               Talk to Sales
             </ButtonLink>

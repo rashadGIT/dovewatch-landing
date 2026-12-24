@@ -35,6 +35,7 @@ describe('Header', () => {
       '/why-dovewatch',
     );
     expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
+    expect(screen.getByRole('link', { name: 'Tour' })).toHaveAttribute('href', '/tour');
     expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
   });
 
@@ -70,7 +71,7 @@ describe('Header', () => {
       expect(button).toHaveAttribute('aria-controls', 'mobile-nav');
       const mobileNav = screen.getByRole('navigation', { name: 'Mobile' });
       expect(mobileNav).toHaveAttribute('id', 'mobile-nav');
-      for (const name of ['Features', 'Why DoveWatch', 'Pricing', 'Contact']) {
+      for (const name of ['Features', 'Why DoveWatch', 'Pricing', 'Tour', 'Contact']) {
         expect(within(mobileNav).getByRole('link', { name })).toBeInTheDocument();
       }
 

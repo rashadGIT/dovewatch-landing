@@ -13,6 +13,7 @@ const navLinks = [
   { href: '/features', label: 'Features' },
   { href: '/why-dovewatch', label: 'Why DoveWatch' },
   { href: '/pricing', label: 'Pricing' },
+  { href: '/tour', label: 'Tour' },
   { href: '/contact', label: 'Contact' },
 ];
 
