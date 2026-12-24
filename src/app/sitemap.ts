@@ -3,7 +3,7 @@ import { SITE_URL } from '@/lib/seo';
 
 export const dynamic = 'force-static';
 
-const ROUTES = ['', '/features', '/why-dovewatch', '/pricing', '/contact', '/privacy', '/security', '/terms'];
+const ROUTES = ['', '/features', '/why-dovewatch', '/pricing', '/tour', '/contact', '/privacy', '/security', '/terms'];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return ROUTES.map((route) => ({

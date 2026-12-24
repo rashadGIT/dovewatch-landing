@@ -1,12 +1,46 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input, Textarea } from '@/components/ui/input';
 import { submitContactSales } from '@/lib/contact-sales-api';
 import { COMPETITOR_PRODUCTS, type CompetitorProduct } from '@/lib/competitors';
 import { trackEvent } from '@/lib/analytics';
+
+const WALKTHROUGH_MESSAGE = "I'd like a 15-minute walkthrough with our own price list.";
+
+// Read the query string in an effect: useSearchParams would force a Suspense
+// boundary in the static export.
+function useWalkthroughTopic() {
+  const [walkthrough, setWalkthrough] = useState(false);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setWalkthrough(new URLSearchParams(window.location.search).get('topic') === 'walkthrough');
+  }, []);
+  return walkthrough;
+}
+
+// The page heading block (eyebrow, title, intro): "Contact sales" for the
+// Enterprise plan, or the walkthrough wording when arriving from /tour.
+export function ContactHeading() {
+  const walkthrough = useWalkthroughTopic();
+  return (
+    <>
+      <p className="text-xs font-semibold uppercase tracking-widest text-muted-foreground">
+        {walkthrough ? 'Your services, your prices' : 'Enterprise plan'}
+      </p>
+      <h1 className="mt-1 text-3xl font-semibold text-foreground">
+        {walkthrough ? 'Book a 15-minute walkthrough' : 'Contact sales'}
+      </h1>
+      <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
+        {walkthrough
+          ? "Tell us a little about your home and we'll set up a time. If your price list is online, we can show DoveWatch with your own prices."
+          : "Tell us about your locations and we'll follow up to build a plan that fits."}
+      </p>
+    </>
+  );
+}
 
 // Mirrors frontend/src/app/contact-sales/page.tsx's fields and copy,
 // submitting to the same backend endpoint directly — so a visitor fills
@@ -16,6 +50,7 @@ export function ContactSalesForm() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previousSoftware, setPreviousSoftware] = useState<CompetitorProduct | ''>('');
+  const walkthrough = useWalkthroughTopic();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -23,13 +58,19 @@ export function ContactSalesForm() {
     setError(null);
 
     const data = new FormData(event.currentTarget);
+    const baseMessage = String(data.get('message') ?? '').trim();
+    const priceList = walkthrough ? String(data.get('priceListUrl') ?? '').trim() : '';
+    // The API has no price-list field, so it rides along in the message.
+    const message =
+      [baseMessage, priceList ? `Price list: ${priceList}` : ''].filter(Boolean).join('\n\n') ||
+      undefined;
     try {
       await submitContactSales({
         name: String(data.get('name') ?? ''),
         email: String(data.get('email') ?? ''),
         funeralHomeName: String(data.get('funeralHomeName') ?? ''),
-        locationCount: Number(data.get('locationCount')),
-        message: String(data.get('message') ?? '') || undefined,
+        locationCount: walkthrough ? 1 : Number(data.get('locationCount')),
+        message,
         previousSoftware: previousSoftware || undefined,
         previousSoftwareOther:
           previousSoftware === 'other'
@@ -40,12 +81,26 @@ export function ContactSalesForm() {
           : undefined,
       });
       setSubmitted(true);
-      trackEvent('contact_sales_submit');
+      trackEvent('contact_sales_submit', walkthrough ? { topic: 'walkthrough' } : undefined);
     } catch {
       setError('Something went wrong. Please try again.');
     } finally {
       setSubmitting(false);
     }
+  }
+
+  if (submitted && walkthrough) {
+    return (
+      <div className="mx-auto mt-8 max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+        <h2 className="text-lg font-semibold text-foreground">Walkthrough requested</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          We&apos;ll email you within one business day to pick a time.
+        </p>
+        <Link href="/tour" className="mt-3 inline-block text-sm text-primary hover:underline">
+          Back to the tour
+        </Link>
+      </div>
+    );
   }
 
   if (submitted) {
@@ -88,12 +143,23 @@ export function ContactSalesForm() {
         <Input id="funeralHomeName" name="funeralHomeName" required />
       </div>
 
-      <div className="space-y-1.5">
-        <label htmlFor="locationCount" className="text-sm font-medium text-foreground">
-          Number of locations
-        </label>
-        <Input id="locationCount" name="locationCount" type="number" min={1} required />
-      </div>
+      {!walkthrough && (
+        <div className="space-y-1.5">
+          <label htmlFor="locationCount" className="text-sm font-medium text-foreground">
+            Number of locations
+          </label>
+          <Input id="locationCount" name="locationCount" type="number" min={1} required />
+        </div>
+      )}
+
+      {walkthrough && (
+        <div className="space-y-1.5">
+          <label htmlFor="priceListUrl" className="text-sm font-medium text-foreground">
+            Link to your price list (optional)
+          </label>
+          <Input id="priceListUrl" name="priceListUrl" type="url" maxLength={500} placeholder="https://" />
+        </div>
+      )}
 
       <div className="space-y-1.5">
         <label htmlFor="previousSoftware" className="text-sm font-medium text-foreground">
@@ -140,7 +206,14 @@ export function ContactSalesForm() {
         <label htmlFor="message" className="text-sm font-medium text-foreground">
           Anything else we should know? (optional)
         </label>
-        <Textarea id="message" name="message" rows={3} />
+        <Textarea
+          key={walkthrough ? 'wt' : 'default'}
+          id="message"
+          name="message"
+          rows={3}
+          maxLength={4400}
+          defaultValue={walkthrough ? WALKTHROUGH_MESSAGE : undefined}
+        />
       </div>
 
       {error && (
@@ -150,7 +223,7 @@ export function ContactSalesForm() {
       )}
 
       <Button type="submit" disabled={submitting} className="w-full disabled:opacity-60">
-        {submitting ? 'Sending…' : 'Send to sales'}
+        {submitting ? 'Sending…' : walkthrough ? 'Request my walkthrough' : 'Send to sales'}
       </Button>
     </form>
   );
