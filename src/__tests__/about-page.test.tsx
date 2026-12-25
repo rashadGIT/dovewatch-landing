@@ -1,23 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import AboutPage, { metadata } from '@/app/about/page';
 import { resetPlansCache } from '@/lib/plans-api';
-import {
-  DECISIONS,
-  EXPORT_LINE,
-  OWNERSHIP_CHANGE_POINTS,
-  OWNERSHIP_CHANGE_SUMMARY,
-  STORY,
-  TERMS_CONTROL,
-} from '@/lib/about-copy';
-import {
-  CANCEL_WINDOW_DAYS,
-  LATE_NOTICE_DAYS,
-  NOTICE_DAYS,
-  OWNERSHIP_CLAIM,
-  TAGLINE,
-  WHAT_WE_DONT_SELL,
-  formatConfirmedOn,
-} from '@/lib/ownership';
+import { DECISIONS, EXPORT_LINE, STORY } from '@/lib/about-copy';
+import { OWNERSHIP_CLAIM, TAGLINE, WHAT_WE_DONT_SELL, formatConfirmedOn } from '@/lib/ownership';
 
 describe('AboutPage (Law 20)', () => {
   beforeEach(() => {
@@ -71,23 +56,12 @@ describe('AboutPage (Law 20)', () => {
     expect(within(records).getByRole('link', { name: 'security page' })).toHaveAttribute('href', '/security');
   });
 
-  it('summarises the change-of-ownership promise from the Terms numbers and defers to the Terms', () => {
-    render(<AboutPage />);
+  it('does not promise anything about ownership changes until the Terms say it', () => {
+    const { container } = render(<AboutPage />);
 
-    const card = screen.getByTestId('about-ownership-change');
-    expect(within(card).getByRole('heading', { name: 'If our ownership changes' })).toBeInTheDocument();
-    const items = within(card).getAllByRole('listitem');
-    expect(items).toHaveLength(OWNERSHIP_CHANGE_POINTS.length);
-    OWNERSHIP_CHANGE_POINTS.forEach((point, i) => expect(items[i]).toHaveTextContent(point.lead + point.rest));
-    expect(OWNERSHIP_CHANGE_SUMMARY).toContain(`at least ${NOTICE_DAYS} days before`);
-    expect(OWNERSHIP_CHANGE_SUMMARY).toContain(`account owner of every active account`);
-    expect(OWNERSHIP_CHANGE_SUMMARY).toContain(`within ${LATE_NOTICE_DAYS} days if it's out of our control`);
-    expect(OWNERSHIP_CHANGE_SUMMARY).toContain(`Cancel within ${CANCEL_WINDOW_DAYS} days`);
-    expect(card).toHaveTextContent(TERMS_CONTROL);
-    expect(within(card).getByRole('link', { name: 'Read it in our Terms' })).toHaveAttribute(
-      'href',
-      '/terms#ownership-change',
-    );
+    // The change-of-ownership promise ships with its Terms section (Law 20 PR B).
+    expect(container.querySelector('a[href*="ownership-change"]')).toBeNull();
+    expect(container.textContent).not.toMatch(/notice|refund/i);
   });
 
   it('ends with the trial ask', () => {

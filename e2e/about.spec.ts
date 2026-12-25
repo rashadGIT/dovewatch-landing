@@ -40,7 +40,7 @@ test('About reads cleanly on a phone, with nothing wider than the screen', async
   await page.goto('/about');
 
   await expect(page.getByRole('heading', { level: 1, name: 'About DoveWatch' })).toBeVisible();
-  for (const id of ['about-who', 'about-owned', 'about-ownership-change', 'about-records']) {
+  for (const id of ['about-who', 'about-owned', 'about-records']) {
     await expect(page.getByTestId(id)).toBeVisible();
   }
   const overflow = await page.evaluate(
@@ -48,18 +48,4 @@ test('About reads cleanly on a phone, with nothing wider than the screen', async
   );
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.getByRole('link', { name: 'Start your free trial' })).toBeVisible();
-});
-
-test('the About summary links to the full promise in the Terms', async ({ page }) => {
-  await page.goto('/about');
-
-  const card = page.getByTestId('about-ownership-change');
-  await expect(card).toContainText('at least 60 days before');
-  await expect(card).toContainText('the Terms control');
-  await card.getByRole('link', { name: 'Read it in our Terms' }).click();
-
-  await expect(page).toHaveURL(/\/terms#ownership-change$/);
-  const section = page.locator('section#ownership-change');
-  await expect(section.getByRole('heading', { name: /If our ownership changes/ })).toBeInViewport();
-  await expect(section).toContainText('Owner-Founder');
 });
