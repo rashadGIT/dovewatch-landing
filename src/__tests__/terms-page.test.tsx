@@ -1,5 +1,15 @@
 import { render, screen, within } from '@testing-library/react';
 import TermsPage, { metadata } from '@/app/terms/page';
+import {
+  CANCEL_WINDOW_DAYS,
+  LATE_NOTICE_DAYS,
+  NOTICE_DAYS,
+  OWNER_FOUNDER_AS_OF,
+} from '@/lib/ownership';
+
+function textOf(el: Element | null) {
+  return (el?.textContent ?? '').replace(/\s+/g, ' ');
+}
 
 describe('Terms of Service page', () => {
   it('renders the title and a last-updated date', () => {
@@ -64,7 +74,8 @@ describe('Terms of Service page', () => {
       'Once the offer closes it isn’t extended or reopened.',
       'It applies to self-service Starter and Growth plans, not to plans managed by DoveWatch.',
       'Referral credits stay at one month’s list price.',
-      'The discount applies before tax. Refund terms are unchanged.',
+      'The discount applies before tax. The discount doesn’t change refund terms.',
+      'It ends when a cancellation takes effect, and isn’t restored if you subscribe again later.',
     ]) {
       expect(text).toContain(rule);
     }
@@ -73,6 +84,94 @@ describe('Terms of Service page', () => {
       'href',
       '#billing',
     );
+  });
+
+  describe('If our ownership changes (Law 20)', () => {
+    it('names AutoMagicLy LLC and fixes the Owner-Founder to one date', () => {
+      const { container } = render(<TermsPage />);
+
+      const agreement = textOf(container.querySelector('section#agreement'));
+      expect(agreement).toContain(
+        '“DoveWatch,” “we,” and “us” refer to AutoMagicLy LLC, a Texas limited liability company that provides the Service.',
+      );
+      expect(agreement).toContain(
+        '“Owner-Founder” means the individual who was the sole member of AutoMagicLy LLC on December 25, 2026.',
+      );
+      // Pinned: re-accepting updated Terms must never move this date.
+      expect(OWNER_FOUNDER_AS_OF).toBe('2026-12-25');
+    });
+
+    it('sits right after Suspension and termination', () => {
+      render(<TermsPage />);
+
+      const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+      const termination = headings.findIndex((h) => /Suspension and termination/.test(h!));
+      expect(headings[termination + 1]).toMatch(/^\d+\. If our ownership changes$/);
+    });
+
+    it('defines a Change of Ownership with the right triggers and carve-outs', () => {
+      const { container } = render(<TermsPage />);
+
+      const text = textOf(container.querySelector('section#ownership-change'));
+      for (const part of [
+        'anyone other than the Owner-Founder obtains any equity or profits interest in AutoMagicLy LLC, in any entity that controls it, or in any affiliate or successor through which the Service is provided',
+        'such as a SAFE, convertible note, warrant, or option), at the time it is granted or signed',
+        'stops holding, directly or indirectly, a majority of the voting power',
+        'a sale of all or substantially all of the business or assets used to run the Service',
+        'on death, by court order, or by foreclosure',
+        'transfer into an entity or revocable trust the Owner-Founder wholly owns and controls',
+        'ordinary loans or lines of credit with no right to equity, conversion, or a share of revenue',
+        'unless a lender forecloses',
+        'community-property interest arising by law, until it is transferred',
+      ]) {
+        expect(text).toContain(part);
+      }
+    });
+
+    it('uses the shared numbers for notice, late notice and the cancel window', () => {
+      const { container } = render(<TermsPage />);
+
+      const text = textOf(container.querySelector('section#ownership-change'));
+      expect([NOTICE_DAYS, LATE_NOTICE_DAYS, CANCEL_WINDOW_DAYS]).toEqual([60, 10, 90]);
+      expect(text).toContain(`at least ${NOTICE_DAYS} days before a Change of Ownership takes effect`);
+      expect(text).toContain(`no later than ${LATE_NOTICE_DAYS} days after it takes effect`);
+      expect(text).toContain(`At any time from our notice until ${CANCEL_WINDOW_DAYS} days after the later of the effective date and our notice`);
+      expect(text).toContain('cancel by email to support@dovewatch.com or through our contact page');
+      expect(text).toContain('Cancellation takes effect when we receive it');
+      expect(text).toContain('refund prepaid subscription fees for the unused part of the current billing period');
+      expect(text).toContain('You can download your cases and documents as described in Your data');
+      expect(text).toContain('We will not remove or weaken this section, or the terms it relies on');
+      expect(text).toContain('without a written amendment signed by that customer that refers to this section');
+      // Owning shares in a supplier (say, a hosting company) is not a trigger.
+      expect(text).not.toContain('provides the Service, or any right');
+    });
+
+    it('is cross-referenced from billing, termination, changes and general', () => {
+      const { container } = render(<TermsPage />);
+
+      for (const id of ['billing', 'termination', 'changes', 'general']) {
+        const section = container.querySelector(`section#${id}`) as HTMLElement;
+        expect(within(section).getByRole('link', { name: 'If our ownership changes' })).toHaveAttribute(
+          'href',
+          '#ownership-change',
+        );
+      }
+      expect(textOf(container.querySelector('section#billing'))).toContain(
+        'Except as stated in If our ownership changes, cancellation takes effect at the end of the current billing period',
+      );
+      const general = textOf(container.querySelector('section#general'));
+      expect(general).toContain('the laws of the United States and of the State of Texas');
+      expect(general).toContain('we may assign them only to a successor to the business that agrees in writing');
+      expect(general).not.toContain('in connection with a merger');
+    });
+
+    it('never ships next to the old founding-discount refund wording', () => {
+      const { container } = render(<TermsPage />);
+
+      expect(container.querySelector('#ownership-change')).not.toBeNull();
+      expect(screen.queryByText(/Refund terms are unchanged/)).toBeNull();
+      expect(screen.queryByText(/at the end of the current billing period, and isn/)).toBeNull();
+    });
   });
 
   it('links to the privacy policy and the contact page', () => {
