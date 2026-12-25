@@ -4,6 +4,7 @@ import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
 import { CookieConsent } from '@/components/cookie-consent';
 import { OG_BASE, SITE_DESCRIPTION, SITE_TITLE, SITE_URL } from '@/lib/seo';
+import { COMPANY_LEGAL_NAME } from '@/lib/ownership';
 import './globals.css';
 
 export const metadata: Metadata = {
@@ -38,6 +39,7 @@ const jsonLd = {
       '@type': 'Organization',
       '@id': `${SITE_URL}/#organization`,
       name: 'DoveWatch',
+      legalName: COMPANY_LEGAL_NAME,
       url: SITE_URL,
       description: SITE_DESCRIPTION,
     },

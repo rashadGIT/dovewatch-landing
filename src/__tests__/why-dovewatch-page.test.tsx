@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import WhyDoveWatchPage, { metadata } from '@/app/why-dovewatch/page';
 import { COMPETITOR_PRODUCTS } from '@/lib/competitors';
 import { resetPlansCache } from '@/lib/plans-api';
@@ -25,7 +25,7 @@ describe('WhyDoveWatchPage', () => {
     expect(screen.getByRole('heading', { level: 1, name: 'Why DoveWatch' })).toBeInTheDocument();
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual([
       'The parts you use every day',
-      'Built for independent homes',
+      'Independent, like you',
       'Nothing to install',
       'Questions? Talk to us',
     ]);
@@ -55,6 +55,15 @@ describe('WhyDoveWatchPage', () => {
       // Case-sensitive whole word, so the ordinary word "gather" can't trip it.
       expect(text).not.toMatch(new RegExp(`\\b${escapeRegExp(name)}\\b`));
     }
+  });
+
+  it('says DoveWatch is founder-owned and links to the About page (Law 20)', () => {
+    render(<WhyDoveWatchPage />);
+
+    const card = screen.getByTestId('independence-card');
+    expect(card).toHaveTextContent('Founder-owned, with no outside investors.');
+    expect(card).toHaveTextContent('Made for family-owned homes');
+    expect(within(card).getByRole('link', { name: "How we're owned" })).toHaveAttribute('href', '/about');
   });
 
   it('claims nothing that is not live: no state rules, no compliance', () => {

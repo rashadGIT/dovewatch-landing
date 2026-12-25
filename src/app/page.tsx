@@ -7,6 +7,7 @@ import { TrialCta } from '@/components/trial-cta';
 import { PriceListPreview } from '@/components/price-list-preview';
 import { FoundingOffer } from '@/components/founding-offer';
 import { SITE_DESCRIPTION } from '@/lib/seo';
+import { OWNERSHIP_SHORT, WHAT_WE_DONT_SELL } from '@/lib/ownership';
 
 export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
@@ -136,6 +137,22 @@ export default function HomePage() {
           ))}
         </div>
       </Section>
+
+      {/* Law 20: independence backs up the promise; it is not the headline. */}
+      <div data-testid="independence" className="border-t border-border">
+        <Section className="text-center">
+          <h2 className="text-2xl font-semibold text-foreground">Independent, like you</h2>
+          <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
+            {OWNERSHIP_SHORT} {WHAT_WE_DONT_SELL}
+          </p>
+          <Link
+            href="/about"
+            className="mt-2 inline-block py-2 text-sm font-medium text-primary hover:underline"
+          >
+            How we&apos;re owned <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </Section>
+      </div>
 
       <section className="border-t border-border bg-secondary/50">
         <div className="mx-auto w-full max-w-5xl px-6 py-16 text-center">

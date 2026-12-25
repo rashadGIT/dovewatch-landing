@@ -5,6 +5,7 @@ import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
 import { OG_BASE } from '@/lib/seo';
+import { OWNERSHIP_SHORT } from '@/lib/ownership';
 
 const TITLE = 'Why DoveWatch';
 const DESCRIPTION =
@@ -34,8 +35,11 @@ const reasons = [
   },
   {
     icon: Building2,
-    title: 'Built for independent homes',
-    body: 'Made for family-owned homes, whether you run one location or several — not national chains.',
+    title: 'Independent, like you',
+    body: `${OWNERSHIP_SHORT} Made for family-owned homes, whether you run one location or several.`,
+    // Law 20: the full ownership facts are on the About page.
+    link: { href: '/about', label: 'How we\'re owned' },
+    testId: 'independence-card',
   },
   {
     icon: Globe,
@@ -51,12 +55,20 @@ export default function WhyDoveWatchPage() {
       <p className="mt-2 max-w-2xl text-muted-foreground">{DESCRIPTION}</p>
       <div className="mt-10 grid gap-4 sm:grid-cols-2">
         {reasons.map((reason) => (
-          <Card key={reason.title}>
+          <Card key={reason.title} data-testid={reason.testId}>
             <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
               <reason.icon className="h-5 w-5" aria-hidden="true" />
             </span>
             <h2 className="mt-3 text-lg font-semibold text-foreground">{reason.title}</h2>
             <p className="mt-2 text-sm text-muted-foreground">{reason.body}</p>
+            {reason.link && (
+              <Link
+                href={reason.link.href}
+                className="mt-2 inline-block py-2 text-sm font-medium text-primary hover:underline"
+              >
+                {reason.link.label}
+              </Link>
+            )}
           </Card>
         ))}
         <Card>
@@ -65,7 +77,7 @@ export default function WhyDoveWatchPage() {
           </span>
           <h2 className="mt-3 text-lg font-semibold text-foreground">Questions? Talk to us</h2>
           <p className="mt-2 text-sm text-muted-foreground">
-            <Link href="/contact" className="font-medium text-primary hover:underline">
+            <Link href="/contact" className="font-medium text-primary underline underline-offset-2">
               Send us a note
             </Link>{' '}
             and the team that builds DoveWatch will answer.
