@@ -1,6 +1,7 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import HomePage from '@/app/page';
 import { resetPlansCache } from '@/lib/plans-api';
+import { resetFoundingOfferCache } from '@/lib/founding-offer-api';
 
 const PLANS = [
   { tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5, trialDays: 14 },
@@ -10,6 +11,7 @@ const PLANS = [
 describe('HomePage', () => {
   beforeEach(() => {
     resetPlansCache();
+    resetFoundingOfferCache();
     global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => PLANS } as Response);
   });
 
@@ -82,7 +84,45 @@ describe('HomePage', () => {
     expect(
       screen.getAllByText('We ask for a card to start. Cancel within the 14 days and you pay nothing.'),
     ).toHaveLength(2);
-    expect(global.fetch).toHaveBeenCalledTimes(1);
+    const planCalls = (global.fetch as jest.Mock).mock.calls.filter(([url]) =>
+      String(url).endsWith('/signup/plans'),
+    );
+    expect(planCalls).toHaveLength(1);
+  });
+
+  it('shows the founding band under the hero when the offer is open', async () => {
+    global.fetch = jest.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: async () =>
+          url.endsWith('/founding-offer')
+            ? { active: true, cap: 25, open: 25, claimed: 0, endsAt: '2099-07-01T04:59:00Z', percentOff: 25 }
+            : PLANS,
+      } as Response),
+    ) as jest.Mock;
+    render(<HomePage />);
+
+    expect(await screen.findByTestId('founding-offer')).toHaveTextContent(
+      'Limited to the first 25 homes',
+    );
+  });
+
+  it('shows no founding band when the offer is closed', async () => {
+    global.fetch = jest.fn((url: string) =>
+      Promise.resolve({
+        ok: true,
+        json: async () =>
+          url.endsWith('/founding-offer')
+            ? { active: false, cap: 25, open: 25, claimed: 0, endsAt: '2099-07-01T04:59:00Z', percentOff: 25 }
+            : PLANS,
+      } as Response),
+    ) as jest.Mock;
+    render(<HomePage />);
+
+    expect(await screen.findAllByRole('link', { name: '$99 a month' })).toHaveLength(2);
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(screen.queryByTestId('founding-offer')).not.toBeInTheDocument();
   });
 
   it('keeps the tour link last in the hero and closes with the ready band', () => {

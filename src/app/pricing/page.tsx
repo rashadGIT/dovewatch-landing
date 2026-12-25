@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Section } from '@/components/ui/section';
 import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
+import { FoundingOffer } from '@/components/founding-offer';
 import { appLinks } from '@/lib/app-links';
 
 export const metadata: Metadata = {
@@ -21,6 +22,7 @@ export default function PricingPage() {
         tribute videos.
       </p>
       <PricingTrialNote />
+      <FoundingOffer placement="pricing" className="mt-6" />
       <PricingPlans />
       <p className="mt-6 text-sm text-muted-foreground">
         Already have an account?{' '}
