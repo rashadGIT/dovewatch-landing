@@ -1,5 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { Footer } from '@/components/footer';
+import { TRADEMARK_OWNER } from '@/lib/seo';
 
 describe('Footer', () => {
   it('renders the current year in the copyright line', () => {
@@ -30,5 +31,35 @@ describe('Footer', () => {
       'href',
       expect.stringMatching(/\/network-contractors\/join$/),
     );
+  });
+
+  // ADR-12: "DoveWatch™" once in the footer, never ®, and the owner line only
+  // once the legal entity is set in src/lib/seo.ts.
+  it('shows DoveWatch™ exactly once in the copyright line', () => {
+    const { container } = render(<Footer />);
+
+    expect(screen.getByText(/DoveWatch™\. All rights reserved\./)).toBeInTheDocument();
+    expect(container.textContent?.split('DoveWatch™').length).toBe(2);
+    expect(container.textContent).not.toContain('®');
+  });
+
+  it('hides the trademark-owner line when the owner is empty or blank', () => {
+    const { rerender } = render(<Footer trademarkOwner="" />);
+    expect(screen.queryByText(/is a trademark of/)).not.toBeInTheDocument();
+
+    rerender(<Footer trademarkOwner="   " />);
+    expect(screen.queryByText(/is a trademark of/)).not.toBeInTheDocument();
+  });
+
+  it('shows the trademark-owner line once an owner is set', () => {
+    render(<Footer trademarkOwner="Example Holdings LLC" />);
+
+    expect(screen.getByText('DoveWatch is a trademark of Example Holdings LLC.')).toBeInTheDocument();
+  });
+
+  it('follows TRADEMARK_OWNER by default (the line shows only when it is non-empty)', () => {
+    render(<Footer />);
+
+    expect(screen.queryAllByText(/is a trademark of/)).toHaveLength(TRADEMARK_OWNER.trim() ? 1 : 0);
   });
 });
