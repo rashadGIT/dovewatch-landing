@@ -17,6 +17,7 @@ describe('Footer', () => {
       'href',
       '/why-dovewatch',
     );
+    expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
     expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
     expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/security');

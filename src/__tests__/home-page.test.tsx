@@ -47,6 +47,18 @@ describe('HomePage', () => {
     expect(container.textContent).not.toMatch(/state rules|texas/i);
   });
 
+  it('backs the promise with independence, below the fold, linking to About (Law 20)', () => {
+    render(<HomePage />);
+
+    const section = screen.getByTestId('independence');
+    expect(within(section).getByRole('heading', { level: 2, name: 'Independent, like you' })).toBeInTheDocument();
+    expect(section).toHaveTextContent('Founder-owned, with no outside investors.');
+    expect(section).toHaveTextContent("We don't sell insurance, caskets or preneed contracts");
+    expect(within(section).getByRole('link', { name: /How we're owned/ })).toHaveAttribute('href', '/about');
+    // Not the headline: the hero still leads with the checklist.
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Never miss a step');
+  });
+
   it('says nothing closes half-done', () => {
     render(<HomePage />);
 
