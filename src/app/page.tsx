@@ -5,6 +5,7 @@ import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
 import { PriceListPreview } from '@/components/price-list-preview';
+import { FoundingOffer } from '@/components/founding-offer';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -80,6 +81,7 @@ export default function HomePage() {
           <div className="mt-8">
             <TrialCta placement="hero" tourLink />
           </div>
+          <FoundingOffer placement="home_hero" className="mt-10" />
         </Section>
       </div>
 

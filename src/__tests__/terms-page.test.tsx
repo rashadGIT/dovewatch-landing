@@ -42,6 +42,39 @@ describe('Terms of Service page', () => {
     expect(screen.getByText(/platform fee of 2%/)).toBeInTheDocument();
   });
 
+  it('explains the founding discount right after billing, with every rule', () => {
+    const { container } = render(<TermsPage />);
+
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    const billing = headings.findIndex((h) => /Trials, subscriptions, and billing/.test(h!));
+    expect(headings[billing + 1]).toMatch(/Founding discount/);
+
+    const section = container.querySelector('section#founding-discount') as HTMLElement;
+    const text = section.textContent!.replace(/\s+/g, ' ');
+    for (const rule of [
+      'We offer the founding discount to the first 25 homes that claim a spot.',
+      'June 30, 2027 at 11:59 pm Central',
+      '25% of your Starter or Growth plan’s then-current list price',
+      'the 25% stays the same',
+      'It follows plan changes',
+      'It ends when a cancellation takes effect',
+      'Spots held by trials that end without a payment reopen while the offer is still running.',
+      '“Paid” means a billed invoice, even one covered by referral credit.',
+      'It doesn’t combine with discount codes. It can be used with a trial-length offer, such as a longer promotional or referral trial.',
+      'Once the offer closes it isn’t extended or reopened.',
+      'It applies to self-service Starter and Growth plans, not to plans managed by DoveWatch.',
+      'Referral credits stay at one month’s list price.',
+      'The discount applies before tax. Refund terms are unchanged.',
+    ]) {
+      expect(text).toContain(rule);
+    }
+    expect(text).not.toMatch(/locked in|price lock|founders’ call|quarterly/i);
+    expect(within(section).getByRole('link', { name: /Trials, subscriptions, and billing/ })).toHaveAttribute(
+      'href',
+      '#billing',
+    );
+  });
+
   it('links to the privacy policy and the contact page', () => {
     render(<TermsPage />);
 

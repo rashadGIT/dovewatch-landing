@@ -23,6 +23,15 @@ export const PLANS_STUB = [
   },
 ];
 
+export const FOUNDING_OFFER_CLOSED = {
+  active: false,
+  cap: 25,
+  open: 25,
+  claimed: 0,
+  endsAt: '2027-07-01T04:59:00.000Z',
+  percentOff: 25,
+};
+
 export const test = base.extend<{ plansStub: void }>({
   plansStub: [
     async ({ page }, use) => {
@@ -31,6 +40,16 @@ export const test = base.extend<{ plansStub: void }>({
           contentType: 'application/json',
           headers: { 'access-control-allow-origin': '*' },
           body: JSON.stringify(PLANS_STUB),
+        }),
+      );
+      // The Founding 25 counter (src/lib/founding-offer-api.ts) defaults to
+      // closed, so specs that don't care about it never call production.
+      // A spec that does registers its own page.route, which takes precedence.
+      await page.route('**/signup/plans/founding-offer', (route) =>
+        route.fulfill({
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify(FOUNDING_OFFER_CLOSED),
         }),
       );
       await use();
