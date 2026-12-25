@@ -1,4 +1,5 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
+import { appLinks } from '../src/lib/app-links';
 
 test('tour walks through all seven steps to the walkthrough CTA', async ({ page }) => {
   await page.goto('/tour');
@@ -15,22 +16,28 @@ test('tour walks through all seven steps to the walkthrough CTA', async ({ page 
   await page.keyboard.press('ArrowLeft');
   await expect(page.getByRole('heading', { level: 2, name: 'The case builds itself' })).toBeVisible();
 
-  const skip = page.getByRole('link', { name: 'Skip ahead: book a 15-minute walkthrough' });
+  const skip = page.getByRole('link', { name: 'Skip ahead: get a 15-minute walkthrough' });
   await expect(skip).toHaveAttribute('href', '/contact?topic=walkthrough');
   await expect(page.getByText('laid out the FTC way')).toHaveCount(0);
 
   await page.getByRole('button', { name: /Go to step 7/ }).click();
   await page.getByRole('button', { name: 'See it with your prices' }).click();
-  const cta = page.getByRole('link', { name: 'Book a 15-minute walkthrough', exact: true });
+  await expect(page.getByRole('link', { name: /Skip ahead/ })).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Start your free trial' })).toHaveAttribute(
+    'href',
+    appLinks.trial,
+  );
+  await expect(page.getByText('Or try it yourself: 14 days free, from $99 a month.')).toBeVisible();
+  const cta = page.getByRole('link', { name: 'Get a 15-minute walkthrough', exact: true });
   await expect(cta).toHaveAttribute('href', '/contact?topic=walkthrough');
   await cta.click();
   await expect(page).toHaveURL(/\/contact\?topic=walkthrough$/);
   await expect(
-    page.getByRole('heading', { level: 1, name: 'Book a 15-minute walkthrough' }),
+    page.getByRole('heading', { level: 1, name: 'Get a 15-minute walkthrough' }),
   ).toBeVisible();
   await expect(page.getByLabel(/anything else we should know/i)).toHaveValue(/15-minute walkthrough/);
   await expect(page.getByLabel('Link to your price list (optional)')).toBeVisible();
-  await expect(page.getByLabel('Number of locations')).toHaveCount(0);
+  await expect(page.getByLabel('Number of locations')).toHaveValue('1');
 
   await page.route('**/contact-sales', (route) => route.fulfill({ status: 201, body: '{}' }));
   await page.getByLabel('Your name').fill('Jane Doe');

@@ -56,7 +56,7 @@ export function Header() {
         <Link href="/" onClick={closeMenu}>
           <Logo />
         </Link>
-        <nav aria-label="Main" className="hidden items-center gap-6 text-sm sm:flex">
+        <nav aria-label="Main" className="hidden items-center gap-6 text-sm md:flex">
           {navLinks.map((link) => {
             const isActive = pathname === link.href;
             return (
@@ -76,13 +76,26 @@ export function Header() {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <ButtonLink href={appLinks.login} external onClick={() => trackEvent('sign_in_click')}>
+          <ButtonLink
+            href={appLinks.trial}
+            className="min-h-11 max-lg:hidden"
+            onClick={() => trackEvent('trial_start_click', { placement: 'header' })}
+          >
+            Start free trial
+          </ButtonLink>
+          <ButtonLink
+            href={appLinks.login}
+            variant="outline"
+            external
+            className="min-h-11"
+            onClick={() => trackEvent('sign_in_click')}
+          >
             Sign In
           </ButtonLink>
           <button
             ref={menuButtonRef}
             type="button"
-            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:hidden"
+            className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border text-foreground hover:bg-secondary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden"
             aria-label="Menu"
             aria-expanded={menuOpen}
             aria-controls={MOBILE_NAV_ID}
@@ -102,7 +115,7 @@ export function Header() {
         <nav
           id={MOBILE_NAV_ID}
           aria-label="Mobile"
-          className="border-t border-border px-6 pb-4 pt-2 sm:hidden"
+          className="border-t border-border px-6 pb-4 pt-2 md:hidden"
         >
           <ul className="flex flex-col">
             {navLinks.map((link) => {
@@ -123,6 +136,13 @@ export function Header() {
               );
             })}
           </ul>
+          <ButtonLink
+            href={appLinks.trial}
+            className="mt-3 min-h-11 w-full"
+            onClick={() => trackEvent('trial_start_click', { placement: 'mobile_menu' })}
+          >
+            Start your free trial
+          </ButtonLink>
         </nav>
       )}
     </header>

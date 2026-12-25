@@ -4,6 +4,10 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, ArrowRight, ImageOff } from 'lucide-react';
 import Link from 'next/link';
 import { ButtonLink, Button } from '@/components/ui/button';
+import { usePlanSummary } from '@/components/starting-price';
+import { appLinks } from '@/lib/app-links';
+import { trackEvent } from '@/lib/analytics';
+import { formatPrice } from '@/lib/plans-api';
 import { TOUR_STEPS, type TourStep } from '@/content/tour';
 
 const TOTAL = TOUR_STEPS.length;
@@ -78,6 +82,7 @@ export function TourPlayer() {
   const moved = useRef(false);
   const labelId = useId();
   const atEnd = index === TOTAL;
+  const { loading: plansLoading, startingCents, trialDays } = usePlanSummary();
   const step = atEnd ? null : TOUR_STEPS[index];
 
   const go = (next: number) => {
@@ -153,12 +158,42 @@ export function TourPlayer() {
             In 15 minutes we&apos;ll walk through DoveWatch with your own price list and your own
             services.
           </p>
-          <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/contact?topic=walkthrough">Book a 15-minute walkthrough</ButtonLink>
-            <Button variant="outline" onClick={() => go(0)}>
-              Replay the tour
-            </Button>
+          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
+            <ButtonLink
+              href="/contact?topic=walkthrough"
+              className="min-h-11 px-6"
+              onClick={() => trackEvent('walkthrough_click', { placement: 'tour_end' })}
+            >
+              Get a 15-minute walkthrough
+            </ButtonLink>
+            <ButtonLink
+              href={appLinks.trial}
+              variant="outline"
+              className="min-h-11 px-6"
+              onClick={() => trackEvent('trial_start_click', { placement: 'tour_end' })}
+            >
+              Start your free trial
+            </ButtonLink>
           </div>
+          {/* Shown once the plans settle, so the line never grows a price mid-read. */}
+          <div className="mt-5 min-h-10 text-sm text-foreground/80">
+            {!plansLoading && (
+              <>
+                <p>
+                  Or try it yourself: {trialDays} days free
+                  {startingCents !== null && `, from ${formatPrice(startingCents)} a month`}.
+                </p>
+                <p>We ask for a card to start. Cancel within the {trialDays} days and you pay nothing.</p>
+              </>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => go(0)}
+            className="mt-1 inline-flex min-h-11 items-center text-sm font-medium text-primary underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            Replay the tour
+          </button>
         </div>
       )}
 
@@ -189,11 +224,16 @@ export function TourPlayer() {
           {index === TOTAL - 1 ? 'See it with your prices' : 'Next'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
-      <p className="mt-5 text-center">
-        <Link href="/contact?topic=walkthrough" className="text-sm text-primary underline">
-          Skip ahead: book a 15-minute walkthrough
-        </Link>
-      </p>
+      {!atEnd && (
+        <p className="mt-5 text-center">
+          <Link
+            href="/contact?topic=walkthrough"
+            className="inline-flex min-h-11 items-center text-sm text-primary underline"
+          >
+            Skip ahead: get a 15-minute walkthrough
+          </Link>
+        </p>
+      )}
       <p className="mt-3 hidden text-center text-xs text-muted-foreground [@media(pointer:fine)]:block">
         Tip: use the arrow keys to move between steps.
       </p>

@@ -2,6 +2,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import TourPage, { metadata } from '@/app/tour/page';
 import { TOUR_STEPS } from '@/content/tour';
+import { resetPlansCache } from '@/lib/plans-api';
+import { trackEvent } from '@/lib/analytics';
+
+jest.mock('@/lib/analytics', () => ({ trackEvent: jest.fn() }));
 
 const TITLES = [
   'A family starts online',
@@ -14,6 +18,18 @@ const TITLES = [
 ];
 
 describe('Tour page', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    resetPlansCache();
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        { tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5, trialDays: 14 },
+        { tier: 'growth', label: 'Growth', priceCents: 24900, seatLimit: 15, trialDays: 14 },
+      ],
+    } as Response);
+  });
+
   it('has the seven steps, with alt text and a hotspot on each', () => {
     expect(TOUR_STEPS.map((s) => s.title)).toEqual(TITLES);
     for (const s of TOUR_STEPS) {
@@ -97,7 +113,7 @@ describe('Tour page', () => {
     const user = userEvent.setup();
     render(<TourPage />);
     for (let i = 0; i < TOUR_STEPS.length; i++) {
-      expect(screen.getByRole('link', { name: 'Skip ahead: book a 15-minute walkthrough' })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: 'Skip ahead: get a 15-minute walkthrough' })).toHaveAttribute(
         'href',
         '/contact?topic=walkthrough',
       );
@@ -125,16 +141,42 @@ describe('Tour page', () => {
     expect(screen.getByRole('img', { name: TOUR_STEPS[0]!.alt })).toBeInTheDocument();
   });
 
-  it('ends on the walkthrough card', async () => {
+  it('ends on the walkthrough card, with the trial beside it and no second walkthrough link', async () => {
     const user = userEvent.setup();
     render(<TourPage />);
     await user.click(screen.getByRole('button', { name: `Go to step 7: ${TITLES[6]}` }));
     await user.click(screen.getByRole('button', { name: 'See it with your prices' }));
     expect(screen.getByRole('heading', { name: 'See it with your own prices' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Book a 15-minute walkthrough' })).toHaveAttribute(
-      'href',
-      '/contact?topic=walkthrough',
-    );
+
+    const walkthrough = screen.getByRole('link', { name: 'Get a 15-minute walkthrough' });
+    expect(walkthrough).toHaveAttribute('href', '/contact?topic=walkthrough');
+    const trial = screen.getByRole('link', { name: 'Start your free trial' });
+    expect(trial).toHaveAttribute('href', 'https://app.dovewatch.com/signup/plan');
+    expect(trial).not.toHaveAttribute('target');
+    expect(trial.className).toMatch(/\bborder\b/);
+    expect(walkthrough.className).toMatch(/bg-primary/);
+    // One walkthrough link only: the skip-ahead link is gone at the end.
+    expect(screen.queryByRole('link', { name: /Skip ahead/ })).not.toBeInTheDocument();
+    expect(await screen.findByText('Or try it yourself: 14 days free, from $99 a month.')).toBeInTheDocument();
+    expect(
+      screen.getByText('We ask for a card to start. Cancel within the 14 days and you pay nothing.'),
+    ).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Get Started' })).not.toBeInTheDocument();
+
+    await user.click(trial);
+    expect(trackEvent).toHaveBeenCalledWith('trial_start_click', { placement: 'tour_end' });
+    await user.click(walkthrough);
+    expect(trackEvent).toHaveBeenCalledWith('walkthrough_click', { placement: 'tour_end' });
+  });
+
+  it('shows no price on the end card when the plans fail to load, and Replay restarts', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('down'));
+    const user = userEvent.setup();
+    render(<TourPage />);
+    await user.click(screen.getByRole('button', { name: `Go to step 7: ${TITLES[6]}` }));
+    await user.click(screen.getByRole('button', { name: 'See it with your prices' }));
+    expect(await screen.findByText('Or try it yourself: 14 days free.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Replay the tour' }));
+    expect(screen.getByRole('heading', { level: 2, name: TITLES[0] })).toBeInTheDocument();
   });
 });

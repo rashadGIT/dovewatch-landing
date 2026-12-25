@@ -1,37 +1,7 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect } from './fixtures';
 import { appLinks } from '../src/lib/app-links';
 
-// The /pricing page fetches live data from the real backend (see
-// plans-api.ts) — mocked here so CI doesn't depend on network access to a
-// real environment and stays deterministic regardless of what's actually
-// priced right now.
-async function mockPlansApi(page: Page) {
-  await page.route('**/signup/plans', (route) =>
-    route.fulfill({
-      contentType: 'application/json',
-      body: JSON.stringify([
-        {
-          tier: 'starter',
-          label: 'Starter',
-          priceCents: 9900,
-          seatLimit: 5,
-          features: ['Required-step checklists', 'Intake, cases and e-signatures'],
-        },
-        {
-          tier: 'growth',
-          label: 'Growth',
-          priceCents: 24900,
-          seatLimit: 15,
-          popular: true,
-          features: ['Everything in Starter', 'Multi-location', 'Analytics and benchmarks', 'Tribute videos'],
-        },
-      ]),
-    }),
-  );
-}
-
 test('homepage loads and nav moves between the two real pages', async ({ page }) => {
-  await mockPlansApi(page);
   await page.goto('/');
   await expect(
     page.getByRole('heading', { level: 1, name: 'Never miss a step in a service again.' }),
@@ -93,29 +63,103 @@ test('home shows the price transparency section and sample price list', async ({
   await expect(sample.getByRole('heading', { name: 'Cash Advance Items' })).toBeVisible();
 });
 
-test('Sign In is the only header CTA, and every hero CTA points somewhere real', async ({
+test('the hero asks for the trial, states the card, and shows the live price', async ({ page }) => {
+  await page.goto('/');
+
+  const hero = page.locator('[data-placement="hero"]');
+  await expect(hero.getByRole('link', { name: 'Start your free trial' })).toHaveAttribute(
+    'href',
+    appLinks.trial,
+  );
+  await expect(hero.getByRole('link', { name: 'Start your free trial' })).not.toHaveAttribute(
+    'target',
+    /.*/,
+  );
+  await expect(hero.getByRole('link', { name: 'Get a 15-minute walkthrough' })).toHaveAttribute(
+    'href',
+    '/contact?topic=walkthrough',
+  );
+  await expect(hero.getByRole('link', { name: '$99 a month' })).toHaveAttribute('href', '/pricing');
+  await expect(hero.getByText('14 days free', { exact: false })).toBeVisible();
+  await expect(
+    hero.getByText('We ask for a card to start. Cancel within the 14 days and you pay nothing.'),
+  ).toBeVisible();
+  await expect(hero.getByRole('link', { name: 'or take the 2-minute tour' })).toHaveAttribute(
+    'href',
+    '/tour',
+  );
+  await expect(
+    page.locator('[data-placement="home_end"]').getByRole('link', { name: 'Start your free trial' }),
+  ).toHaveAttribute('href', appLinks.trial);
+  await expect(page.getByRole('link', { name: 'Get Started' })).toHaveCount(0);
+});
+
+test('the header has an outline Sign In everywhere and a trial button on a wide screen', async ({
   page,
 }) => {
   await page.goto('/');
+  const banner = page.getByRole('banner');
 
-  await expect(page.getByRole('link', { name: 'Sign In' })).toHaveAttribute('href', appLinks.login);
-  await expect(page.getByRole('link', { name: 'Get Started' })).toHaveCount(0);
-  await expect(page.getByRole('link', { name: 'See Pricing' })).toHaveAttribute('href', '/pricing');
-  await expect(page.getByRole('link', { name: 'Talk to Sales' })).toHaveAttribute(
+  await expect(banner.getByRole('link', { name: /^Sign In/ })).toHaveAttribute('href', appLinks.login);
+  await expect(banner.getByRole('link', { name: 'Start free trial' })).toBeVisible();
+  await expect(banner.getByRole('link', { name: 'Start free trial' })).toHaveAttribute(
     'href',
-    '/contact',
+    appLinks.trial,
   );
 });
 
-test('pricing plan cards link to signup with the right plan', async ({ page }) => {
-  await mockPlansApi(page);
+test('below 1024px the header hides its trial button and the menu offers one', async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 900 });
+  await page.goto('/');
+  const banner = page.getByRole('banner');
+  await expect(banner.getByRole('link', { name: /^Sign In/ })).toBeVisible();
+  await expect(banner.getByRole('link', { name: 'Start free trial' })).toBeHidden();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole('button', { name: 'Menu' }).click();
+  const mobileTrial = page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', {
+    name: 'Start your free trial',
+  });
+  await expect(mobileTrial).toBeVisible();
+  await expect(mobileTrial).toHaveAttribute('href', appLinks.trial);
+});
+
+for (const width of [390, 640, 768, 1024]) {
+  test(`home, pricing and tour have no horizontal overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (const route of ['/', '/pricing', '/tour']) {
+      await page.goto(route);
+      await expect(page.getByRole('banner')).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      );
+      expect(overflow, `${route} at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test('the trial buttons keep a 44px target', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  for (const name of ['Start your free trial', 'Get a 15-minute walkthrough']) {
+    const box = await page.locator('[data-placement="hero"]').getByRole('link', { name }).boundingBox();
+    expect(box!.height).toBeGreaterThanOrEqual(44);
+  }
+});
+
+test('pricing plan cards start the trial with the right plan', async ({ page }) => {
   await page.goto('/pricing');
 
-  await expect(page.getByRole('link', { name: 'Select Starter' })).toHaveAttribute(
-    'href',
-    appLinks.planSignup('starter'),
-  );
-  await expect(page.getByRole('link', { name: 'Select Growth' })).toHaveAttribute(
+  await expect(
+    page.getByText(
+      "Starter and Growth both start with a 14-day free trial. We'll ask for a card to start; you won't be charged until the trial ends.",
+    ),
+  ).toBeVisible();
+  const starter = page.getByRole('link', { name: 'Start free trial on Starter' });
+  await expect(starter).toHaveAttribute('href', appLinks.planSignup('starter'));
+  await expect(starter).not.toHaveAttribute('target', /.*/);
+  await expect(page.getByRole('link', { name: 'Start free trial on Growth' })).toHaveAttribute(
     'href',
     appLinks.planSignup('growth'),
   );
@@ -126,7 +170,7 @@ test('pricing plan cards link to signup with the right plan', async ({ page }) =
     'href',
     '/contact',
   );
-  await expect(page.getByRole('link', { name: 'Sign In' }).last()).toHaveAttribute(
+  await expect(page.getByRole('link', { name: /^Sign In/ }).last()).toHaveAttribute(
     'href',
     appLinks.login,
   );
@@ -157,7 +201,6 @@ test('contact form submits to the backend and shows a success state', async ({ p
 });
 
 test('footer links reach the terms of service and privacy policy', async ({ page }) => {
-  await mockPlansApi(page);
   await page.goto('/');
   // The cookie banner is fixed over the footer until a visitor answers it.
   await page.getByRole('button', { name: 'Decline' }).click();
@@ -180,7 +223,6 @@ test('footer links reach the terms of service and privacy policy', async ({ page
 });
 
 test('footer link reaches the security and trust page', async ({ page }) => {
-  await mockPlansApi(page);
   await page.goto('/');
   await page.getByRole('button', { name: 'Decline' }).click();
 

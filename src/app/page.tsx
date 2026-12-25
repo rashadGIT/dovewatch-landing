@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { ListChecks, Medal, ShieldCheck, Check } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
-import { ButtonLink } from '@/components/ui/button';
+import { TrialCta } from '@/components/trial-cta';
 import { PriceListPreview } from '@/components/price-list-preview';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 
@@ -77,14 +77,8 @@ export default function HomePage() {
             DoveWatch won&apos;t let a case close until every required step is done, or signed off
             by your funeral director with a reason.
           </p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <ButtonLink href="/pricing">See Pricing</ButtonLink>
-            <ButtonLink href="/tour" variant="secondary">
-              Take the 2-minute tour
-            </ButtonLink>
-            <ButtonLink href="/contact" variant="outline">
-              Talk to Sales
-            </ButtonLink>
+          <div className="mt-8">
+            <TrialCta placement="hero" tourLink />
           </div>
         </Section>
       </div>
@@ -141,15 +135,19 @@ export default function HomePage() {
         </div>
       </Section>
 
-      <Section className="border-t border-border text-center">
-        <p className="text-base text-muted-foreground">
-          Questions?{' '}
-          <Link href="/contact" className="font-medium text-primary hover:underline">
-            Talk to us
-          </Link>
-          .
-        </p>
-      </Section>
+      <section className="border-t border-border bg-secondary/50">
+        <div className="mx-auto w-full max-w-5xl px-6 py-16 text-center">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground">
+            Ready when you are.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">
+            Every required step, checked before a case closes.
+          </p>
+          <div className="mt-8">
+            <TrialCta placement="home_end" />
+          </div>
+        </div>
+      </section>
     </>
   );
 }

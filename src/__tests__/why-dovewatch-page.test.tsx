@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import WhyDoveWatchPage, { metadata } from '@/app/why-dovewatch/page';
 import { COMPETITOR_PRODUCTS } from '@/lib/competitors';
+import { resetPlansCache } from '@/lib/plans-api';
 
 // Brand names only: "Paper / spreadsheets" and "Other…" aren't products, and
 // "Tribute (FrontRunner)" is two names.
@@ -13,7 +14,12 @@ function escapeRegExp(text: string) {
 }
 
 describe('WhyDoveWatchPage', () => {
-  it('shows the heading, the four reasons and a way to reach us', () => {
+  beforeEach(() => {
+    resetPlansCache();
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] } as Response);
+  });
+
+  it('shows the heading, the four reasons and a way to reach us', async () => {
     render(<WhyDoveWatchPage />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Why DoveWatch' })).toBeInTheDocument();
@@ -27,7 +33,17 @@ describe('WhyDoveWatchPage', () => {
       'href',
       '/contact',
     );
-    expect(screen.getByRole('link', { name: 'See Pricing' })).toHaveAttribute('href', '/pricing');
+    expect(screen.getByRole('link', { name: 'Start your free trial' })).toHaveAttribute(
+      'href',
+      'https://app.dovewatch.com/signup/plan',
+    );
+    expect(screen.getByRole('link', { name: 'Get a 15-minute walkthrough' })).toHaveAttribute(
+      'href',
+      '/contact?topic=walkthrough',
+    );
+    expect(screen.queryByRole('link', { name: 'Talk to Sales' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See Pricing' })).not.toBeInTheDocument();
+    await screen.findByTestId('starting-price');
   });
 
   it('names no competitor', () => {

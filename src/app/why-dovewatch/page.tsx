@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { LayoutList, Building2, Globe, MessageCircle } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
-import { ButtonLink } from '@/components/ui/button';
+import { TrialCta } from '@/components/trial-cta';
 import { OG_BASE } from '@/lib/seo';
 
 const TITLE = 'Why DoveWatch';
@@ -72,11 +72,8 @@ export default function WhyDoveWatchPage() {
           </p>
         </Card>
       </div>
-      <div className="mt-10 flex items-center justify-center gap-3">
-        <ButtonLink href="/pricing">See Pricing</ButtonLink>
-        <ButtonLink href="/contact" variant="outline">
-          Talk to Sales
-        </ButtonLink>
+      <div className="mt-12">
+        <TrialCta placement="why_dovewatch" />
       </div>
     </Section>
   );
