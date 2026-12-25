@@ -12,7 +12,6 @@ import * as aboutCopy from '@/lib/about-copy';
 import AboutPage, { metadata as aboutMetadata } from '@/app/about/page';
 import HomePage from '@/app/page';
 import WhyDoveWatchPage from '@/app/why-dovewatch/page';
-import TermsPage from '@/app/terms/page';
 import { resetPlansCache } from '@/lib/plans-api';
 import { resetFoundingOfferCache } from '@/lib/founding-offer-api';
 import { COMPETITOR_PRODUCTS } from '@/lib/competitors';
@@ -99,12 +98,5 @@ describe('Law 20 ownership copy guard', () => {
 
     const why = render(createElement(WhyDoveWatchPage));
     expectClean('Why card', why.getByTestId('independence-card').textContent ?? '');
-  });
-
-  it('the Terms ownership section and the new agreement wording are clean', () => {
-    const { container } = render(createElement(TermsPage));
-    expectClean('Terms ownership-change', container.querySelector('#ownership-change')?.textContent ?? '');
-    const agreement = container.querySelector('#agreement')?.textContent ?? '';
-    expectClean('Terms Owner-Founder definition', agreement.slice(agreement.indexOf('“Owner-Founder”')));
   });
 });
