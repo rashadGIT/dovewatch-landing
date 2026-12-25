@@ -5,6 +5,12 @@ import type { Metadata } from 'next';
 // files.
 export const SITE_URL = 'https://dovewatch.com';
 
+// Legal entity that owns the DoveWatch trademark (ADR-12). Empty until the
+// owner confirms the exact entity name; while empty the footer shows only
+// "DoveWatch™" and skips the "DoveWatch is a trademark of …" line. Use ™ only,
+// never ®, until the USPTO registration certificate issues.
+export const TRADEMARK_OWNER: string = '';
+
 export const SITE_TITLE = 'DoveWatch — Never miss a step in a service again';
 
 export const SITE_DESCRIPTION =

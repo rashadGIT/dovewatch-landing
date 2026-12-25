@@ -1,8 +1,12 @@
 import Link from 'next/link';
 import { Logo } from './logo';
 import { appLinks } from '@/lib/app-links';
+import { TRADEMARK_OWNER } from '@/lib/seo';
 
-export function Footer() {
+// trademarkOwner is a prop only so tests can cover the owner line; the site
+// always uses the TRADEMARK_OWNER default.
+export function Footer({ trademarkOwner = TRADEMARK_OWNER }: { trademarkOwner?: string }) {
+  const owner = trademarkOwner.trim();
   return (
     <footer className="border-t border-border">
       <div className="mx-auto flex w-full max-w-5xl flex-col items-center justify-between gap-4 px-6 py-8 text-sm text-muted-foreground lg:flex-row">
@@ -33,7 +37,11 @@ export function Footer() {
             Privacy
           </Link>
         </nav>
-        <span>&copy; {new Date().getFullYear()} DoveWatch. All rights reserved.</span>
+        {/* ™ once on the site, here (ADR-12): never ® until the registration issues. */}
+        <div className="flex flex-col items-center gap-1 text-center lg:items-end lg:text-right">
+          <span className="lg:whitespace-nowrap">&copy; {new Date().getFullYear()} DoveWatch™. All rights reserved.</span>
+          {owner && <span className="text-xs">DoveWatch is a trademark of {owner}.</span>}
+        </div>
       </div>
     </footer>
   );
