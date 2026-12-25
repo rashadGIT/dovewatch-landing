@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 const routes = ['/', '/features', '/why-dovewatch', '/pricing', '/contact', '/privacy', '/security', '/terms'];
 

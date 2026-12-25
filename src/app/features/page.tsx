@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
-import { ButtonLink } from '@/components/ui/button';
+import { TrialCta } from '@/components/trial-cta';
 
 export const metadata: Metadata = {
   title: 'Features',
@@ -82,8 +82,8 @@ export default function FeaturesPage() {
           </Card>
         ))}
       </div>
-      <div className="mt-10 text-center">
-        <ButtonLink href="/pricing">See Pricing</ButtonLink>
+      <div className="mt-12">
+        <TrialCta placement="features" />
       </div>
     </Section>
   );

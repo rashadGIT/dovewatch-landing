@@ -1,0 +1,49 @@
+'use client';
+
+import Link from 'next/link';
+import { ButtonLink } from '@/components/ui/button';
+import { StartingPrice } from '@/components/starting-price';
+import { appLinks } from '@/lib/app-links';
+import { trackEvent } from '@/lib/analytics';
+
+interface TrialCtaProps {
+  /** Where on the site this sits; sent with the click events. */
+  placement: string;
+  /** Adds a quiet "or take the 2-minute tour" link last. */
+  tourLink?: boolean;
+}
+
+// The one ask, repeated everywhere: start the trial, or get a walkthrough.
+// Buttons stack full-width on a phone and keep a 44px target.
+export function TrialCta({ placement, tourLink = false }: TrialCtaProps) {
+  return (
+    <div data-placement={placement} className="flex flex-col items-center gap-4">
+      <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
+        <ButtonLink
+          href={appLinks.trial}
+          className="min-h-11 px-6"
+          onClick={() => trackEvent('trial_start_click', { placement })}
+        >
+          Start your free trial
+        </ButtonLink>
+        <ButtonLink
+          href="/contact?topic=walkthrough"
+          variant="outline"
+          className="min-h-11 px-6"
+          onClick={() => trackEvent('walkthrough_click', { placement })}
+        >
+          Get a 15-minute walkthrough
+        </ButtonLink>
+      </div>
+      <StartingPrice />
+      {tourLink && (
+        <Link
+          href="/tour"
+          className="inline-flex min-h-11 items-center text-sm font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          or take the 2-minute tour
+        </Link>
+      )}
+    </div>
+  );
+}

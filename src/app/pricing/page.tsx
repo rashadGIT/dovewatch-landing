@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Section } from '@/components/ui/section';
-import { PricingPlans } from '@/components/pricing-plans';
+import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
 import { appLinks } from '@/lib/app-links';
 
 export const metadata: Metadata = {
@@ -20,6 +20,7 @@ export default function PricingPage() {
         multi-location group. No per-case pricing. Growth adds multi-location, analytics and
         tribute videos.
       </p>
+      <PricingTrialNote />
       <PricingPlans />
       <p className="mt-6 text-sm text-muted-foreground">
         Already have an account?{' '}

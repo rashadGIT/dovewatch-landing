@@ -1,7 +1,18 @@
 import { render, screen, within } from '@testing-library/react';
 import HomePage from '@/app/page';
+import { resetPlansCache } from '@/lib/plans-api';
+
+const PLANS = [
+  { tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5, trialDays: 14 },
+  { tier: 'growth', label: 'Growth', priceCents: 24900, seatLimit: 15, popular: true, trialDays: 14 },
+];
 
 describe('HomePage', () => {
+  beforeEach(() => {
+    resetPlansCache();
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => PLANS } as Response);
+  });
+
   it('leads with never missing a step', () => {
     render(<HomePage />);
 
@@ -34,24 +45,54 @@ describe('HomePage', () => {
     expect(container.textContent).not.toMatch(/state rules|texas/i);
   });
 
-  it('says nothing closes half-done and points questions to the contact page', () => {
+  it('says nothing closes half-done', () => {
     render(<HomePage />);
 
     expect(screen.getByRole('heading', { name: 'Nothing closes half-done' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Talk to us' })).toHaveAttribute('href', '/contact');
   });
 
-  it('links the primary CTA to the pricing page, with no competing Get Started CTA', () => {
-    render(<HomePage />);
+  function placement(container: HTMLElement, name: string) {
+    const el = container.querySelector<HTMLElement>(`[data-placement="${name}"]`);
+    if (!el) throw new Error(`no ${name} placement`);
+    return within(el);
+  }
 
-    expect(screen.getByRole('link', { name: 'See Pricing' })).toHaveAttribute('href', '/pricing');
+  it('asks for the trial in the hero and at the end, same tab, no Get Started', async () => {
+    const { container } = render(<HomePage />);
+
+    for (const name of ['hero', 'home_end']) {
+      const trial = placement(container, name).getByRole('link', { name: 'Start your free trial' });
+      expect(trial).toHaveAttribute('href', 'https://app.dovewatch.com/signup/plan');
+      expect(trial).not.toHaveAttribute('target');
+      expect(
+        placement(container, name).getByRole('link', { name: 'Get a 15-minute walkthrough' }),
+      ).toHaveAttribute('href', '/contact?topic=walkthrough');
+    }
     expect(screen.queryByRole('link', { name: 'Get Started' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'See Pricing' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Talk to Sales' })).not.toBeInTheDocument();
+    expect(await screen.findAllByText('We ask for a card to start.', { exact: false })).toHaveLength(2);
   });
 
-  it('offers the 2-minute tour as a secondary CTA', () => {
+  it('shows the price from the plans API and the honest card line, with one request', async () => {
     render(<HomePage />);
 
-    expect(screen.getByRole('link', { name: 'Take the 2-minute tour' })).toHaveAttribute('href', '/tour');
+    expect(await screen.findAllByRole('link', { name: '$99 a month' })).toHaveLength(2);
+    expect(screen.getAllByText(/14 days free/)).toHaveLength(2);
+    expect(
+      screen.getAllByText('We ask for a card to start. Cancel within the 14 days and you pay nothing.'),
+    ).toHaveLength(2);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the tour link last in the hero and closes with the ready band', () => {
+    const { container } = render(<HomePage />);
+
+    const tour = placement(container, 'hero').getByRole('link', { name: 'or take the 2-minute tour' });
+    expect(tour).toHaveAttribute('href', '/tour');
+    expect(screen.getByRole('heading', { level: 2, name: 'Ready when you are.' })).toBeInTheDocument();
+    expect(screen.getByText('Every required step, checked before a case closes.')).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/no credit card|we'll email you/i);
   });
 
   it('shows the price transparency section with a sample price list', () => {

@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
 test.describe('cookie consent banner', () => {
   test('shows on first visit and dismisses after accepting, remembered on reload', async ({

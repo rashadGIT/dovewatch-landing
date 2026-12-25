@@ -31,7 +31,7 @@ export function ContactHeading() {
         {walkthrough ? 'Your services, your prices' : 'Enterprise plan'}
       </p>
       <h1 className="mt-1 text-3xl font-semibold text-foreground">
-        {walkthrough ? 'Book a 15-minute walkthrough' : 'Contact sales'}
+        {walkthrough ? 'Get a 15-minute walkthrough' : 'Contact sales'}
       </h1>
       <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
         {walkthrough
@@ -69,7 +69,7 @@ export function ContactSalesForm() {
         name: String(data.get('name') ?? ''),
         email: String(data.get('email') ?? ''),
         funeralHomeName: String(data.get('funeralHomeName') ?? ''),
-        locationCount: walkthrough ? 1 : Number(data.get('locationCount')),
+        locationCount: Number(data.get('locationCount')),
         message,
         previousSoftware: previousSoftware || undefined,
         previousSoftwareOther:
@@ -143,14 +143,20 @@ export function ContactSalesForm() {
         <Input id="funeralHomeName" name="funeralHomeName" required />
       </div>
 
-      {!walkthrough && (
-        <div className="space-y-1.5">
-          <label htmlFor="locationCount" className="text-sm font-medium text-foreground">
-            Number of locations
-          </label>
-          <Input id="locationCount" name="locationCount" type="number" min={1} required />
-        </div>
-      )}
+      <div className="space-y-1.5">
+        <label htmlFor="locationCount" className="text-sm font-medium text-foreground">
+          Number of locations
+        </label>
+        <Input
+          key={walkthrough ? 'wt' : 'default'}
+          id="locationCount"
+          name="locationCount"
+          type="number"
+          min={1}
+          required
+          defaultValue={walkthrough ? 1 : undefined}
+        />
+      </div>
 
       {walkthrough && (
         <div className="space-y-1.5">

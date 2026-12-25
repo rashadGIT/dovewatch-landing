@@ -118,12 +118,12 @@ describe('ContactSalesForm walkthrough topic', () => {
       </>,
     );
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Book a 15-minute walkthrough' }),
+      await screen.findByRole('heading', { level: 1, name: 'Get a 15-minute walkthrough' }),
     ).toBeInTheDocument();
     expect(screen.getByLabelText(/anything else we should know/i)).toHaveValue(
       "I'd like a 15-minute walkthrough with our own price list.",
     );
-    expect(screen.queryByLabelText('Number of locations')).not.toBeInTheDocument();
+    expect(screen.getByLabelText('Number of locations')).toHaveValue(1);
     expect(screen.getByLabelText('Link to your price list (optional)')).toBeInTheDocument();
     expect(screen.getByText('Your services, your prices')).toBeInTheDocument();
     expect(screen.queryByText('Enterprise plan')).not.toBeInTheDocument();
@@ -146,7 +146,7 @@ describe('ContactSalesForm walkthrough topic', () => {
     expect(screen.getByRole('button', { name: 'Send to sales' })).toBeInTheDocument();
   });
 
-  it('submits a walkthrough: 1 location, price list in the message, success card, topic event', async () => {
+  it('submits a walkthrough: location count from the field (default 1), price list in the message, success card, topic event', async () => {
     setSearch('?topic=walkthrough');
     const fetchMock = jest.fn().mockResolvedValue({ ok: true });
     global.fetch = fetchMock;
@@ -169,6 +169,23 @@ describe('ContactSalesForm walkthrough topic', () => {
     );
     expect(body).not.toHaveProperty('priceListUrl');
     expect(trackEvent).toHaveBeenCalledWith('contact_sales_submit', { topic: 'walkthrough' });
+  });
+
+  it('sends the location count typed into the field in walkthrough mode', async () => {
+    setSearch('?topic=walkthrough');
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true });
+    global.fetch = fetchMock;
+    const user = userEvent.setup();
+    render(<ContactSalesForm />);
+    await screen.findByLabelText('Link to your price list (optional)');
+    await user.type(screen.getByLabelText('Your name'), 'J');
+    await user.type(screen.getByLabelText('Work email'), 'j@example.com');
+    await user.type(screen.getByLabelText('Funeral home name'), 'FH');
+    await user.clear(screen.getByLabelText('Number of locations'));
+    await user.type(screen.getByLabelText('Number of locations'), '4');
+    await user.click(screen.getByRole('button', { name: 'Request my walkthrough' }));
+    await screen.findByText('Walkthrough requested');
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).locationCount).toBe(4);
   });
 
   it('omits the price list line when blank, and tracks the plain event outside walkthrough mode', async () => {
