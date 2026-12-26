@@ -8,6 +8,7 @@ import { submitContactSales } from '@/lib/contact-sales-api';
 import { COMPETITOR_PRODUCTS, type CompetitorProduct } from '@/lib/competitors';
 import { trackEvent } from '@/lib/analytics';
 import { PainQuestion, type PainArea } from '@/components/pain-question';
+import { FitQuestions, type ContactRole, type DecisionPath } from '@/components/fit-questions';
 
 const WALKTHROUGH_MESSAGE = "I'd like a 15-minute walkthrough with our own price list.";
 
@@ -52,6 +53,8 @@ export function ContactSalesForm() {
   const [error, setError] = useState<string | null>(null);
   const [previousSoftware, setPreviousSoftware] = useState<CompetitorProduct | ''>('');
   const [painAreas, setPainAreas] = useState<PainArea[]>([]);
+  const [contactRole, setContactRole] = useState<ContactRole | ''>('');
+  const [decisionPath, setDecisionPath] = useState<DecisionPath | ''>('');
   const walkthrough = useWalkthroughTopic();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -73,6 +76,9 @@ export function ContactSalesForm() {
         funeralHomeName: String(data.get('funeralHomeName') ?? ''),
         locationCount: Number(data.get('locationCount')),
         message,
+        contactRole: contactRole || undefined,
+        // Only a non-owner who chose a role can have a who-decides answer.
+        decisionPath: contactRole && contactRole !== 'owner' ? decisionPath || undefined : undefined,
         painAreas: painAreas.length > 0 ? painAreas : undefined,
         previousSoftware: previousSoftware || undefined,
         previousSoftwareOther:
@@ -88,6 +94,8 @@ export function ContactSalesForm() {
       const params = {
         ...(walkthrough ? { topic: 'walkthrough' } : {}),
         ...(painAreas.length > 0 ? { painAreas: painAreas.length } : {}),
+        // Whether a role was given, never which one.
+        ...(contactRole ? { roleGiven: true } : {}),
       };
       trackEvent('contact_sales_submit', Object.keys(params).length > 0 ? params : undefined);
     } catch {
@@ -143,6 +151,13 @@ export function ContactSalesForm() {
         </label>
         <Input id="email" name="email" type="email" required />
       </div>
+
+      <FitQuestions
+        role={contactRole}
+        decisionPath={decisionPath}
+        onRoleChange={setContactRole}
+        onDecisionPathChange={setDecisionPath}
+      />
 
       <div className="space-y-1.5">
         <label htmlFor="funeralHomeName" className="text-sm font-medium text-foreground">

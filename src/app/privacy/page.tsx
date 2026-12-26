@@ -68,7 +68,7 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong className="font-medium text-foreground">Website contact forms:</strong> what you
-            send us through dovewatch.com, such as your name, funeral home, message, and the hardest part of running your funeral home, if you pick one.
+            send us through dovewatch.com, such as your name, funeral home, your role, message, and the hardest part of running your funeral home, if you pick one.
           </li>
         </ul>
       </>
