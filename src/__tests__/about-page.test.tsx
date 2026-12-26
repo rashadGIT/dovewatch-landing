@@ -47,7 +47,7 @@ describe('AboutPage (Law 20)', () => {
     expect(formatConfirmedOn('2026-12-25')).toBe('December 25, 2026');
   });
 
-  it('describes the export exactly as it works: cases and documents, by the funeral director', () => {
+  it('describes the records download exactly as it works: one file, read-only for 30 days, kept until deletion is asked for', () => {
     render(<AboutPage />);
 
     const records = screen.getByTestId('about-records');

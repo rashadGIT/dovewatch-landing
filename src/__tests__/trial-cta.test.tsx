@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { TrialCta } from '@/components/trial-cta';
 import { resetPlansCache } from '@/lib/plans-api';
 import { trackEvent } from '@/lib/analytics';
+import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
 jest.mock('@/lib/analytics', () => ({ trackEvent: jest.fn() }));
 
@@ -29,6 +30,19 @@ describe('TrialCta', () => {
     expect(walkthrough.className).toMatch(/min-h-11/);
     expect(container.firstElementChild).toHaveAttribute('data-placement', 'hero');
     await screen.findByTestId('starting-price');
+  });
+
+  it('says the records stay yours right under the trial button, before the price lines', async () => {
+    const { container } = render(<TrialCta placement="hero" tourLink />);
+
+    const line = screen.getByTestId('trial-records-line');
+    expect(line).toHaveTextContent(TRIAL_RECORDS_LINE);
+    const buttons = screen.getByRole('link', { name: 'Start your free trial' }).parentElement;
+    expect(buttons?.nextElementSibling).toBe(line);
+    await screen.findByTestId('starting-price');
+    expect(line.nextElementSibling).toBe(screen.getByTestId('starting-price'));
+    // The tour link stays last.
+    expect(container.querySelector('[data-placement]')?.lastElementChild).toHaveTextContent('or take the 2-minute tour');
   });
 
   it('sends events tagged with the placement', async () => {

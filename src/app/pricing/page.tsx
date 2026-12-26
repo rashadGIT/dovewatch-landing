@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Section } from '@/components/ui/section';
 import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
 import { FoundingOffer } from '@/components/founding-offer';
+import { RecordsStayYours } from '@/components/records-stay-yours';
 import { appLinks } from '@/lib/app-links';
 
 export const metadata: Metadata = {
@@ -24,6 +25,7 @@ export default function PricingPage() {
       <PricingTrialNote />
       <FoundingOffer placement="pricing" className="mt-6" />
       <PricingPlans />
+      <RecordsStayYours className="mt-10" />
       <p className="mt-6 text-sm text-muted-foreground">
         Already have an account?{' '}
         <Link

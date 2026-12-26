@@ -9,6 +9,8 @@ import { render } from '@testing-library/react';
 import { createElement } from 'react';
 import * as ownership from '@/lib/ownership';
 import * as aboutCopy from '@/lib/about-copy';
+import * as recordsCopy from '@/lib/records-copy';
+import PricingPage from '@/app/pricing/page';
 import AboutPage, { metadata as aboutMetadata } from '@/app/about/page';
 import HomePage from '@/app/page';
 import WhyDoveWatchPage from '@/app/why-dovewatch/page';
@@ -84,6 +86,24 @@ describe('Law 20 ownership copy guard', () => {
       expectClean('ownership.ts / about-copy.ts', text);
     }
     expectClean('About description', String(aboutMetadata.description));
+  });
+
+  it('every "Your records stay yours" string (Law 11) is clean', () => {
+    const texts = [
+      ...strings(recordsCopy),
+      ...Object.values(recordsCopy).flatMap((value) => (Array.isArray(value) ? value : [])),
+    ];
+    expect(texts.length).toBeGreaterThanOrEqual(5);
+    for (const text of texts) {
+      expectClean('records-copy.ts', text);
+      // Records, not "data" or "export" (research: docs/research/2026-12-26-law11-leaving).
+      expect(text).not.toMatch(/\b(data|exports?|migration)\b/i);
+    }
+  });
+
+  it('the rendered pricing records block is clean', () => {
+    const { getByTestId } = render(createElement(PricingPage));
+    expectClean('pricing records block', getByTestId('pricing-records').textContent ?? '');
   });
 
   it('the rendered About page is clean', () => {
