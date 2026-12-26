@@ -191,7 +191,11 @@ const SECTIONS: LegalSection[] = [
         case can be restored for 90 days, after which it may be archived to support
         funeral-home record-retention obligations and then permanently deleted. After a cancellation
         takes effect, the account stays available read-only for 30 days so the funeral home can
-        export its data. Backups are kept for a limited period and then overwritten.
+        export its data. After the 30 read-only days, the account is locked, but any funeral
+        director on the account can still sign in to download Customer Data. We keep Customer Data
+        until you ask us to delete it. Deleted Customer Data then follows the deleted-case schedule
+        above, subject to any legal hold. Backups are kept for a limited period and then
+        overwritten.
       </p>
     ),
   },
