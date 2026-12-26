@@ -7,6 +7,7 @@ import { Input, Textarea } from '@/components/ui/input';
 import { submitContactSales } from '@/lib/contact-sales-api';
 import { COMPETITOR_PRODUCTS, type CompetitorProduct } from '@/lib/competitors';
 import { trackEvent } from '@/lib/analytics';
+import { PainQuestion, type PainArea } from '@/components/pain-question';
 
 const WALKTHROUGH_MESSAGE = "I'd like a 15-minute walkthrough with our own price list.";
 
@@ -50,6 +51,7 @@ export function ContactSalesForm() {
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [previousSoftware, setPreviousSoftware] = useState<CompetitorProduct | ''>('');
+  const [painAreas, setPainAreas] = useState<PainArea[]>([]);
   const walkthrough = useWalkthroughTopic();
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
@@ -71,6 +73,7 @@ export function ContactSalesForm() {
         funeralHomeName: String(data.get('funeralHomeName') ?? ''),
         locationCount: Number(data.get('locationCount')),
         message,
+        painAreas: painAreas.length > 0 ? painAreas : undefined,
         previousSoftware: previousSoftware || undefined,
         previousSoftwareOther:
           previousSoftware === 'other'
@@ -81,7 +84,12 @@ export function ContactSalesForm() {
           : undefined,
       });
       setSubmitted(true);
-      trackEvent('contact_sales_submit', walkthrough ? { topic: 'walkthrough' } : undefined);
+      // Counts only, never the labels.
+      const params = {
+        ...(walkthrough ? { topic: 'walkthrough' } : {}),
+        ...(painAreas.length > 0 ? { painAreas: painAreas.length } : {}),
+      };
+      trackEvent('contact_sales_submit', Object.keys(params).length > 0 ? params : undefined);
     } catch {
       setError('Something went wrong. Please try again.');
     } finally {
@@ -157,6 +165,8 @@ export function ContactSalesForm() {
           defaultValue={walkthrough ? 1 : undefined}
         />
       </div>
+
+      <PainQuestion value={painAreas} onChange={setPainAreas} />
 
       {walkthrough && (
         <div className="space-y-1.5">

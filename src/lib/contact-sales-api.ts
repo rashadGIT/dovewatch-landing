@@ -1,5 +1,6 @@
 import type { IContactSalesRequest } from '@rashadgit/shared-types';
 import type { CompetitorProduct } from './competitors';
+import type { PainArea } from '@/components/pain-question';
 
 // Submits directly to the same backend endpoint app.dovewatch.com/contact-sales
 // posts to (backend/src/modules/contact-sales), so the lead form lives on
@@ -16,6 +17,7 @@ export interface ContactSalesExtras {
   previousSoftware?: CompetitorProduct;
   previousSoftwareOther?: string;
   painPoint?: string;
+  painAreas?: PainArea[];
 }
 
 export async function submitContactSales(
