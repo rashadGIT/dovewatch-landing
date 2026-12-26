@@ -7,6 +7,18 @@ on:
     branches: [main]
 
 jobs:
+  # Brand guard (ADR-12): fails on any old product name or a premature (R) mark
+  # in tracked files. Plain Node with no dependencies, so no npm ci.
+  brand-check:
+    name: Brand guard
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '20'
+      - run: node scripts/brand-guard.mjs
+
   type-check:
     name: TypeScript Type Check
     runs-on: ubuntu-latest

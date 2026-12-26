@@ -1,13 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Section } from '@/components/ui/section';
-import { PricingPlans } from '@/components/pricing-plans';
+import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
+import { FoundingOffer } from '@/components/founding-offer';
 import { appLinks } from '@/lib/app-links';
 
 export const metadata: Metadata = {
   title: 'Pricing',
   description:
-    'Plans sized for independent funeral homes, from a single location to a multi-location group — no per-case pricing, no confusing tiers.',
+    'Plans sized for independent funeral homes, from a single location to a multi-location group. No per-case pricing. Growth adds multi-location, analytics and tribute videos.',
   alternates: { canonical: '/pricing' },
 };
 
@@ -17,8 +18,11 @@ export default function PricingPage() {
       <h1 className="text-3xl font-semibold text-foreground">Choose a plan</h1>
       <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
         Sized around what an independent funeral home actually needs, from a single location to a
-        multi-location group — no per-case pricing, no confusing tiers.
+        multi-location group. No per-case pricing. Growth adds multi-location, analytics and
+        tribute videos.
       </p>
+      <PricingTrialNote />
+      <FoundingOffer placement="pricing" className="mt-6" />
       <PricingPlans />
       <p className="mt-6 text-sm text-muted-foreground">
         Already have an account?{' '}

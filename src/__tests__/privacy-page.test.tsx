@@ -53,4 +53,18 @@ describe('Privacy Policy page', () => {
     );
     expect(metadata.alternates?.canonical).toBe('/privacy');
   });
+
+  it('lists the hardest-part answer under website contact forms', () => {
+    render(<PrivacyPage />);
+
+    expect(
+      screen.getByText(/the hardest part of running your funeral home, if you pick one/),
+    ).toBeInTheDocument();
+  });
+
+  it('names the role under website contact forms', () => {
+    render(<PrivacyPage />);
+
+    expect(screen.getByText(/funeral home, your role, message/)).toBeInTheDocument();
+  });
 });

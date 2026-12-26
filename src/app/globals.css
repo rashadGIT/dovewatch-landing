@@ -5,6 +5,18 @@
    the same "public/family-facing pages stay light" convention). Keep these
    in sync by eye if the brand palette changes there. */
 @theme {
+  --animate-reveal: reveal 200ms ease-out;
+  @keyframes reveal {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
   --color-border: hsl(var(--border));
   --color-input: hsl(var(--input));
   --color-ring: hsl(var(--ring));

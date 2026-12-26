@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const LAST_UPDATED = 'November 28, 2026';
+const LAST_UPDATED = 'December 20, 2026';
 
 // Draft written from how the product actually handles data (hosting,
 // integrations, AI features, retention). Have counsel review before relying
@@ -68,7 +68,7 @@ const SECTIONS: LegalSection[] = [
           </li>
           <li>
             <strong className="font-medium text-foreground">Website contact forms:</strong> what you
-            send us through dovewatch.com, such as your name, funeral home, and message.
+            send us through dovewatch.com, such as your name, funeral home, your role, message, and the hardest part of running your funeral home, if you pick one.
           </li>
         </ul>
       </>
@@ -175,7 +175,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         We protect information with safeguards appropriate to its sensitivity, including encryption
         in transit and at rest, encryption of especially sensitive fields, two-step verification
-        (required for administrator accounts and available to all staff), strict separation of each
+        (required for funeral directors and administrators, and available to all staff), strict separation of each
         funeral home&rsquo;s data, access controls, audit logging, and regular backups. No system is
         perfectly secure; if we learn of a breach affecting your information, we will notify
         affected customers as the law requires.
@@ -187,8 +187,8 @@ const SECTIONS: LegalSection[] = [
     title: 'Retention',
     body: (
       <p>
-        We keep Customer Data for as long as the funeral home&rsquo;s account is active. Deleted
-        records can be recovered for 90 days, after which they may be archived to support
+        We keep Customer Data for as long as the funeral home&rsquo;s account is active. A deleted
+        case can be restored for 90 days, after which it may be archived to support
         funeral-home record-retention obligations and then permanently deleted. After a cancellation
         takes effect, the account stays available read-only for 30 days so the funeral home can
         export its data. Backups are kept for a limited period and then overwritten.

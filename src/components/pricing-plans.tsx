@@ -4,11 +4,19 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/button';
 import { appLinks } from '@/lib/app-links';
-import { getPlans, type PlanCatalogEntry } from '@/lib/plans-api';
+import { formatPrice, getPlans, type PlanCatalogEntry } from '@/lib/plans-api';
+import { usePlanSummary } from '@/components/starting-price';
 import { trackEvent } from '@/lib/analytics';
 
-function formatPrice(cents: number): string {
-  return `$${(cents / 100).toFixed(0)}`;
+// The honest terms, right under the heading: the length comes from the API.
+export function PricingTrialNote() {
+  const { loading, trialDays } = usePlanSummary();
+  return (
+    <p className="mx-auto mt-4 min-h-16 max-w-xl text-sm font-medium text-foreground sm:min-h-10">
+      {!loading &&
+        `Starter and Growth both start with a ${trialDays}-day free trial. We'll ask for a card to start; you won't be charged until the trial ends.`}
+    </p>
+  );
 }
 
 function FeatureLine({ children }: { children: ReactNode }) {
@@ -39,7 +47,7 @@ export function PricingPlans() {
         <p className="text-sm text-muted-foreground">
           Plans are taking a moment to load.
         </p>
-        <ButtonLink href={appLinks.pricing} className="mt-4" external newTab>
+        <ButtonLink href={appLinks.pricing} className="mt-4 min-h-11" external>
           See plans &amp; pricing
         </ButtonLink>
       </div>
@@ -83,16 +91,20 @@ export function PricingPlans() {
           <ul className="mt-3 space-y-1.5 text-sm text-foreground">
             <FeatureLine>Up to {plan.seatLimit} seats</FeatureLine>
             <FeatureLine>Unlimited cases</FeatureLine>
-            {plan.tier === 'growth' && <FeatureLine>All compliance packs included</FeatureLine>}
+            {plan.features?.map((feature) => (
+              <FeatureLine key={feature}>{feature}</FeatureLine>
+            ))}
           </ul>
           <ButtonLink
             href={appLinks.planSignup(plan.tier)}
-            className="mt-5"
-            external
-            newTab
-            onClick={() => trackEvent('plan_select_click', { tier: plan.tier })}
+            className="mt-5 min-h-11"
+            onClick={() => {
+              trackEvent('plan_select_click', { tier: plan.tier });
+              trackEvent('trial_start_click', { placement: 'pricing_card', tier: plan.tier });
+            }}
           >
-            Select {plan.label}
+            Start free trial
+            <span className="sr-only"> on {plan.label}</span>
           </ButtonLink>
         </div>
       ))}
@@ -109,7 +121,7 @@ export function PricingPlans() {
           <FeatureLine>Dedicated onboarding</FeatureLine>
           <FeatureLine>Priority support</FeatureLine>
         </ul>
-        <ButtonLink href="/contact" variant="outline" className="mt-5">
+        <ButtonLink href="/contact" variant="outline" className="mt-5 min-h-11">
           Contact Sales
         </ButtonLink>
       </div>

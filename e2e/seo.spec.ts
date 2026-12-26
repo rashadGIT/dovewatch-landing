@@ -1,6 +1,6 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from './fixtures';
 
-const routes = ['/', '/features', '/pricing', '/contact', '/privacy', '/terms'];
+const routes = ['/', '/features', '/why-dovewatch', '/about', '/pricing', '/contact', '/privacy', '/security', '/terms'];
 
 for (const route of routes) {
   test(`${route || '/'} has title, description, canonical, and OG/Twitter tags`, async ({
@@ -34,7 +34,11 @@ test('home page JSON-LD declares DoveWatch as an Organization', async ({ page })
 
   expect(parsed['@context']).toBe('https://schema.org');
   const organization = parsed['@graph'].find((entry: { '@type': string }) => entry['@type'] === 'Organization');
-  expect(organization).toMatchObject({ name: 'DoveWatch', url: 'https://dovewatch.com' });
+  expect(organization).toMatchObject({
+    name: 'DoveWatch',
+    legalName: 'AutoMagicLy LLC',
+    url: 'https://dovewatch.com',
+  });
 });
 
 test('robots.txt allows crawling and points at the sitemap', async ({ request }) => {

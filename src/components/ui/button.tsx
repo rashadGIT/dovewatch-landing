@@ -30,8 +30,9 @@ interface ButtonLinkProps extends AnchorHTMLAttributes<HTMLAnchorElement> {
   external?: boolean;
   // Opens in a new tab, target="_blank" + rel="noopener noreferrer". Off by
   // default even for external links — the header's Sign In button
-  // deliberately navigates in the same tab (2026-09-15 feedback); other
-  // external CTAs (Select Starter/Growth, Contact Sales) opt in explicitly.
+  // deliberately navigates in the same tab (2026-09-15 feedback), and so are
+  // the trial buttons (our own funnel); a link that should open elsewhere opts
+  // in explicitly.
   newTab?: boolean;
 }
 

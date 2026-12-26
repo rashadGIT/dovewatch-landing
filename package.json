@@ -6,6 +6,7 @@
     "dev": "concurrently -n next,open -c blue,green \"next dev --port 3100\" \"wait-on http://localhost:3100 && open-cli http://localhost:3100\"",
     "build": "next build",
     "lint": "eslint .",
+    "brand:check": "node scripts/brand-guard.mjs",
     "type-check": "tsc --noEmit",
     "test": "jest",
     "test:watch": "jest --watch",

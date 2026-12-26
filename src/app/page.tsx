@@ -1,37 +1,36 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ClipboardList, FolderKanban, ShieldCheck, HeartHandshake, Check } from 'lucide-react';
+import { ListChecks, Medal, ShieldCheck, Check } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
-import { ButtonLink } from '@/components/ui/button';
+import { TrialCta } from '@/components/trial-cta';
 import { PriceListPreview } from '@/components/price-list-preview';
+import { FoundingOffer } from '@/components/founding-offer';
+import { SITE_DESCRIPTION } from '@/lib/seo';
+import { OWNERSHIP_SHORT, WHAT_WE_DONT_SELL } from '@/lib/ownership';
 
 export const metadata: Metadata = {
-  description:
-    'Digital intake, case management, task checklists, e-signatures, a General Price List built around the FTC Funeral Rule, and grief follow-ups for independent funeral homes.',
+  description: SITE_DESCRIPTION,
   alternates: { canonical: '/' },
 };
 
+// Lead with the checklist, then veterans, then the published price (docs/13
+// §7). Only claims that are live in production belong here.
 const highlights = [
   {
-    icon: ClipboardList,
-    title: 'Digital intake',
-    body: 'Replace paper intake packets with a guided online form families can complete from anywhere.',
+    icon: ListChecks,
+    title: 'Every required step, done',
+    body: "Each service type has its own checklist. A case can't be closed with a required step still open. Only a funeral director can sign one off, with a written reason kept on the case.",
   },
   {
-    icon: FolderKanban,
-    title: 'Case management',
-    body: 'Track every case, task, and deadline from first call through service, in one shared view.',
+    icon: Medal,
+    title: 'Veterans handled properly',
+    body: 'Mark a case as a veteran and the VA steps are added to its checklist automatically.',
   },
   {
     icon: ShieldCheck,
-    title: 'General Price List, online',
-    body: 'Built from your price list, published on your own price page, and organized around the FTC Funeral Rule.',
-  },
-  {
-    icon: HeartHandshake,
-    title: 'Grief follow-ups',
-    body: 'Automatic 1-week, 1-month, 6-month, and 1-year check-ins with every family you serve.',
+    title: 'Your prices, published',
+    body: 'Your General Price List on your own public page, dated each time you publish.',
   },
 ];
 
@@ -54,8 +53,8 @@ const steps = [
   },
   {
     number: '3',
-    title: 'DoveWatch handles what comes after',
-    body: 'The price list, follow-up emails, and paperwork generate themselves — nothing falls through.',
+    title: 'Nothing closes half-done',
+    body: "Required steps stay open until they're finished or signed off by your funeral director, so every case is complete before it's closed.",
   },
 ];
 
@@ -74,23 +73,22 @@ export default function HomePage() {
             Built for independent funeral homes
           </span>
           <h1 className="mt-5 text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
-            Funeral home operations, without the paperwork
+            Never miss a step in a service again.
           </h1>
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground">
-            DoveWatch brings intake, case management, e-signatures, and your price list into one
-            system built for independent funeral homes.
+            DoveWatch won&apos;t let a case close until every required step is done, or signed off
+            by your funeral director with a reason.
           </p>
-          <div className="mt-8 flex items-center justify-center gap-3">
-            <ButtonLink href="/pricing">See Pricing</ButtonLink>
-            <ButtonLink href="/contact" variant="outline">
-              Talk to Sales
-            </ButtonLink>
+          <div className="mt-8">
+            <TrialCta placement="hero" tourLink />
           </div>
+          <FoundingOffer placement="home_hero" className="mt-10" />
         </Section>
       </div>
 
-      <Section>
-        <div className="grid gap-4 sm:grid-cols-2">
+      {/* pt-0: the hero's own bottom padding is gap enough. */}
+      <Section className="pt-0">
+        <div className="grid gap-4 md:grid-cols-3">
           {highlights.map((item) => (
             <Card key={item.title} className="transition-shadow hover:shadow-md">
               <span className="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -127,7 +125,7 @@ export default function HomePage() {
 
       <Section className="border-t border-border">
         <h2 className="text-center text-2xl font-semibold text-foreground">How it works</h2>
-        <div className="mt-10 grid gap-8 sm:grid-cols-3">
+        <div className="mt-10 grid gap-8 md:grid-cols-3">
           {steps.map((step) => (
             <div key={step.number}>
               <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground">
@@ -139,6 +137,36 @@ export default function HomePage() {
           ))}
         </div>
       </Section>
+
+      {/* Law 20: independence backs up the promise; it is not the headline. */}
+      <div data-testid="independence" className="border-t border-border">
+        <Section className="text-center">
+          <h2 className="text-2xl font-semibold text-foreground">Independent, like you</h2>
+          <p className="mx-auto mt-3 max-w-xl text-base text-muted-foreground">
+            {OWNERSHIP_SHORT} {WHAT_WE_DONT_SELL}
+          </p>
+          <Link
+            href="/about"
+            className="mt-2 inline-block py-2 text-sm font-medium text-primary hover:underline"
+          >
+            How we&apos;re owned <span aria-hidden="true">&rarr;</span>
+          </Link>
+        </Section>
+      </div>
+
+      <section className="border-t border-border bg-secondary/50">
+        <div className="mx-auto w-full max-w-5xl px-6 py-16 text-center">
+          <h2 className="text-3xl font-semibold tracking-tight text-foreground">
+            Ready when you are.
+          </h2>
+          <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">
+            Every required step, checked before a case closes.
+          </p>
+          <div className="mt-8">
+            <TrialCta placement="home_end" />
+          </div>
+        </div>
+      </section>
     </>
   );
 }
