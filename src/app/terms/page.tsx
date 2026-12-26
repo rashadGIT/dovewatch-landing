@@ -189,8 +189,11 @@ const SECTIONS: LegalSection[] = [
           A deleted case can be restored for 90 days, after which it may be archived to support
           record-retention obligations and later permanently deleted. You can export your Customer
           Data from Settings at any time, including for 30 days after a cancellation takes effect,
-          during which the account is read-only. How we handle personal information is described in
-          our <Link href="/privacy">Privacy Policy</Link>.
+          during which the account is read-only. After the 30 read-only days, the account is
+          locked, but any funeral director on the account can still sign in to download Customer
+          Data. We keep Customer Data until you ask us to delete it. Deleted Customer Data then
+          follows the deleted-case schedule above, subject to any legal hold. How we handle
+          personal information is described in our <Link href="/privacy">Privacy Policy</Link>.
         </p>
       </>
     ),

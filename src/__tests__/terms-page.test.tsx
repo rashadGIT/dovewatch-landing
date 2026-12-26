@@ -75,6 +75,15 @@ describe('Terms of Service page', () => {
     );
   });
 
+  it('says records are kept after the read-only days until the home asks for deletion (Law 11)', () => {
+    const { container } = render(<TermsPage />);
+
+    const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+    expect(text).toContain(
+      'After the 30 read-only days, the account is locked, but any funeral director on the account can still sign in to download Customer Data. We keep Customer Data until you ask us to delete it. Deleted Customer Data then follows the deleted-case schedule above, subject to any legal hold.',
+    );
+  });
+
   it('links to the privacy policy and the contact page', () => {
     render(<TermsPage />);
 
