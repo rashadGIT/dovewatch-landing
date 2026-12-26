@@ -49,3 +49,23 @@ export function formatConfirmedOn(iso: string = OWNERSHIP_CONFIRMED_ON): string 
     timeZone: 'UTC',
   });
 }
+
+// ── Change-of-ownership promise (Terms "If our ownership changes", About page
+// summary). Both read these numbers, and a test checks they match. Counsel
+// reviews them before this ships; change them only with counsel.
+
+/** Written notice before a Change of Ownership takes effect, in days. */
+export const NOTICE_DAYS = 60;
+
+/** Latest notice after a change we don't control (death, court order…), in days. */
+export const LATE_NOTICE_DAYS = 10;
+
+/** How long a customer has to cancel with a refund after the change, in days. */
+export const CANCEL_WINDOW_DAYS = 90;
+
+/**
+ * The fixed date that defines "Owner-Founder" in the Terms: the individual who
+ * was the sole member of AutoMagicLy LLC on this day. It must never move, so it
+ * is not LAST_UPDATED (which changes with every edit); a test pins it.
+ */
+export const OWNER_FOUNDER_AS_OF = '2026-12-25';

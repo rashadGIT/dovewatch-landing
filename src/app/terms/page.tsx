@@ -1,6 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalDocument, type LegalSection } from '@/components/legal-document';
+import {
+  CANCEL_WINDOW_DAYS,
+  COMPANY_LEGAL_NAME,
+  LATE_NOTICE_DAYS,
+  NOTICE_DAYS,
+  OWNER_FOUNDER_AS_OF,
+  formatConfirmedOn,
+} from '@/lib/ownership';
 
 export const metadata: Metadata = {
   title: 'Terms of Service',
@@ -13,7 +21,10 @@ const LAST_UPDATED = 'December 25, 2026';
 
 // Draft terms written from how the product actually works (billing,
 // Stripe Connect, QuickBooks, retention). Have counsel review before relying
-// on them; the governing-law clause in particular is deliberately general.
+// on them. "If our ownership changes" (Law 20) must not reach main until
+// counsel signs off; see docs/legal/law20-independence-substantiation.md.
+
+const OWNERSHIP_LINK = <a href="#ownership-change">If our ownership changes</a>;
 const SECTIONS: LegalSection[] = [
   {
     id: 'agreement',
@@ -24,7 +35,9 @@ const SECTIONS: LegalSection[] = [
           These Terms of Service (the &ldquo;Terms&rdquo;) govern access to and use of DoveWatch,
           including the web application at app.dovewatch.com, the family portal, and related
           services (together, the &ldquo;Service&rdquo;). &ldquo;DoveWatch,&rdquo; &ldquo;we,&rdquo;
-          and &ldquo;us&rdquo; refer to the provider of the Service. &ldquo;Customer&rdquo; and
+          and &ldquo;us&rdquo; refer to {COMPANY_LEGAL_NAME}, a Texas limited liability company that
+          provides the Service. &ldquo;Owner-Founder&rdquo; means the individual who was the sole
+          member of {COMPANY_LEGAL_NAME} on {formatConfirmedOn(OWNER_FOUNDER_AS_OF)}. &ldquo;Customer&rdquo; and
           &ldquo;you&rdquo; refer to the funeral home or other organization that signs up, and the
           people it authorizes to use the Service.
         </p>
@@ -76,9 +89,9 @@ const SECTIONS: LegalSection[] = [
         <p>
           Subscriptions are billed in advance for each billing period through our payment processor,
           Stripe, and renew automatically until cancelled. You can cancel at any time in Settings
-          (or, for a plan managed by DoveWatch, by contacting us); cancellation takes effect at the
-          end of the current billing period, and fees already paid are not refunded for partial
-          periods except where the law requires.
+          (or, for a plan managed by DoveWatch, by contacting us). Except as stated in{' '}
+          {OWNERSHIP_LINK}, cancellation takes effect at the end of the current billing period, and
+          fees already paid are not refunded for partial periods except where the law requires.
         </p>
         <p>
           Prices do not include taxes, which are your responsibility where applicable. We may change
@@ -111,8 +124,8 @@ const SECTIONS: LegalSection[] = [
             monthly and yearly billing.
           </li>
           <li>
-            It ends when a cancellation takes effect, at the end of the current billing period, and
-            isn&rsquo;t restored if you subscribe again later.
+            It ends when a cancellation takes effect, and isn&rsquo;t restored if you subscribe
+            again later.
           </li>
           <li>
             A spot is claimed when your trial subscription starts while a spot is open. Spots held
@@ -127,7 +140,7 @@ const SECTIONS: LegalSection[] = [
             such as a longer promotional or referral trial.
           </li>
           <li>Referral credits stay at one month&rsquo;s list price.</li>
-          <li>The discount applies before tax. Refund terms are unchanged.</li>
+          <li>The discount applies before tax. The discount doesn&rsquo;t change refund terms.</li>
         </ul>
       </>
     ),
@@ -262,9 +275,53 @@ const SECTIONS: LegalSection[] = [
         You may close your account at any time. We may suspend or terminate access if you materially
         breach these Terms and do not fix the breach after notice, if payment remains overdue, or
         immediately where needed to protect the Service, other customers, or the law. Sections that
-        by their nature should survive termination (including fees owed, your data, disclaimers,
-        limits of liability, and indemnity) survive.
+        by their nature should survive termination (including fees owed, your data,{' '}
+        {OWNERSHIP_LINK}, disclaimers, limits of liability, and indemnity) survive.
       </p>
+    ),
+  },
+  {
+    id: 'ownership-change',
+    title: 'If our ownership changes',
+    body: (
+      <>
+        <p>
+          &ldquo;Change of Ownership&rdquo; means any of these: (a) anyone other than the
+          Owner-Founder obtains any equity or profits interest in {COMPANY_LEGAL_NAME}, in any
+          entity that controls it, or in any affiliate or successor through which the Service is
+          provided, or any right to acquire one (such as a
+          SAFE, convertible note, warrant, or option), at the time it is granted or signed; (b) the
+          Owner-Founder stops holding, directly or indirectly, a majority of the voting power, or
+          stops controlling management; (c) a merger, or a sale of all or substantially all of the
+          business or assets used to run the Service; or (d) a transfer of the Owner-Founder&rsquo;s
+          interest on death, by court order, or by foreclosure. It does not include: (i) a
+          conversion, reorganization, or transfer into an entity or revocable trust the
+          Owner-Founder wholly owns and controls; (ii) ordinary loans or lines of credit with no
+          right to equity, conversion, or a share of revenue, and the liens and covenants securing
+          them, unless a lender forecloses; or (iii) a spouse&rsquo;s community-property interest
+          arising by law, until it is transferred.
+        </p>
+        <p>
+          We will email the account owner of every active account at least {NOTICE_DAYS} days
+          before a Change of Ownership takes effect. If the change is not in our control (for
+          example death, incapacity, a court order, or foreclosure), we will give notice as soon as
+          practicable and no later than {LATE_NOTICE_DAYS} days after it takes effect.
+        </p>
+        <p>
+          You can download your cases and documents as described in{' '}
+          <a href="#data">Your data</a>. At any time from our notice until{' '}
+          {CANCEL_WINDOW_DAYS} days after the later of the effective date and our notice, you may
+          cancel by email to support@dovewatch.com or through our contact page. Cancellation takes effect when we receive it, and we will refund
+          prepaid subscription fees for the unused part of the current billing period, with no
+          early-termination fee.
+        </p>
+        <p>
+          We will not remove or weaken this section, or the terms it relies on (the meaning of
+          Owner-Founder, the download period in <a href="#data">Your data</a>, and the limit on
+          assignment in <a href="#general">General</a>), for an existing customer without a written
+          amendment signed by that customer that refers to this section.
+        </p>
+      </>
     ),
   },
   {
@@ -311,7 +368,7 @@ const SECTIONS: LegalSection[] = [
       <p>
         We may update these Terms. If a change is material, we will give notice through the Service
         or by email at least 30 days before it takes effect. Continuing to use the Service after
-        that date means you accept the updated Terms.
+        that date means you accept the updated Terms, except as limited by {OWNERSHIP_LINK}.
       </p>
     ),
   },
@@ -322,10 +379,11 @@ const SECTIONS: LegalSection[] = [
       <p>
         These Terms are the entire agreement between you and DoveWatch about the Service and replace
         earlier understandings on the same subject. They are governed by the laws of the United
-        States and of the state in which DoveWatch is organized, without regard to conflict-of-law
-        rules. If any provision is unenforceable, the rest remains in effect. You may not assign
-        these Terms without our consent; we may assign them in connection with a merger,
-        acquisition, or sale of assets. Failure to enforce a provision is not a waiver.
+        States and of the State of Texas, without regard to conflict-of-law rules. If any provision
+        is unenforceable, the rest remains in effect. You may not assign these Terms without our
+        consent; we may assign them only to a successor to the business that agrees in writing to
+        be bound by them, including {OWNERSHIP_LINK}. Failure to enforce a provision is not a
+        waiver.
       </p>
     ),
   },
