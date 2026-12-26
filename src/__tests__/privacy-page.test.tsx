@@ -61,4 +61,10 @@ describe('Privacy Policy page', () => {
       screen.getByText(/the hardest part of running your funeral home, if you pick one/),
     ).toBeInTheDocument();
   });
+
+  it('names the role under website contact forms', () => {
+    render(<PrivacyPage />);
+
+    expect(screen.getByText(/funeral home, your role, message/)).toBeInTheDocument();
+  });
 });
