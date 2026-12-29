@@ -12,6 +12,7 @@ import {
 } from '@/lib/founding-offer-api';
 import { usePlanSummary } from '@/components/starting-price';
 import { trackEvent } from '@/lib/analytics';
+import { signupsClosed } from '@/lib/signups';
 
 interface FoundingOfferProps {
   /** Where on the site this sits; sent with the analytics events. */
@@ -23,7 +24,12 @@ interface FoundingOfferProps {
 // offer is closed or full, and when the request fails, so a broken API never
 // shows a stale or invented offer. The copy is legally reviewed: no urgency
 // words, a plain end date, and the card disclosure next to the discount.
-export function FoundingOffer({ placement, className = '' }: FoundingOfferProps) {
+export function FoundingOffer(props: FoundingOfferProps) {
+  // Nothing to claim once signups are closed.
+  return signupsClosed() ? null : <FoundingOfferBand {...props} />;
+}
+
+function FoundingOfferBand({ placement, className = '' }: FoundingOfferProps) {
   const [offer, setOffer] = useState<FoundingOfferData | null>(null);
   const { loading: planLoading, trialDays } = usePlanSummary();
 

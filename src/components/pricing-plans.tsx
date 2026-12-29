@@ -6,12 +6,19 @@ import { ButtonLink } from '@/components/ui/button';
 import { appLinks } from '@/lib/app-links';
 import { formatPrice, getPlans, type PlanCatalogEntry } from '@/lib/plans-api';
 import { usePlanSummary } from '@/components/starting-price';
+import { SignupsClosedNotice } from '@/components/signups-closed';
+import { signupsClosed } from '@/lib/signups';
 import { trackEvent } from '@/lib/analytics';
 import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
 // The honest terms, right under the heading: the length comes from the API.
 export function PricingTrialNote() {
-  const { loading, trialDays } = usePlanSummary();
+  return signupsClosed() ? null : <TrialNote />;
+}
+
+function TrialNote() {
+  const { loading, trialDays, noPlans } = usePlanSummary();
+  if (noPlans) return null;
   return (
     <p className="mx-auto mt-4 min-h-16 max-w-xl text-sm font-medium text-foreground sm:min-h-10">
       {!loading &&
@@ -33,6 +40,10 @@ function FeatureLine({ children }: { children: ReactNode }) {
 // same live GET /signup/plans data — so this site's pricing page shows real,
 // current tiers instead of a static copy that drifts out of sync.
 export function PricingPlans() {
+  return signupsClosed() ? <SignupsClosedNotice className="mt-10" /> : <PlanCards />;
+}
+
+function PlanCards() {
   const [plans, setPlans] = useState<PlanCatalogEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -64,6 +75,9 @@ export function PricingPlans() {
       </div>
     );
   }
+
+  // No plans on sale: no cards at all, Enterprise included.
+  if (plans.length === 0) return null;
 
   return (
     <div className="mt-10 grid gap-4 sm:grid-cols-3">

@@ -23,6 +23,12 @@ describe('plans-api', () => {
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
+  // Law 29: a closed service answers [], and nothing else should crash the page.
+  it.each([[[]], [{ closed: true }], [null], ['nope']])('reads %j as no plans', async (body) => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => body } as Response);
+    await expect(getPlans()).resolves.toEqual([]);
+  });
+
   it('retries after an error instead of caching it', async () => {
     global.fetch = jest
       .fn()

@@ -8,6 +8,7 @@ import { PriceListPreview } from '@/components/price-list-preview';
 import { FoundingOffer } from '@/components/founding-offer';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 import { OWNERSHIP_SHORT, WHAT_WE_DONT_SELL } from '@/lib/ownership';
+import { signupsClosed } from '@/lib/signups';
 
 export const metadata: Metadata = {
   description: SITE_DESCRIPTION,
@@ -154,19 +155,21 @@ export default function HomePage() {
         </Section>
       </div>
 
-      <section className="border-t border-border bg-secondary/50">
-        <div className="mx-auto w-full max-w-5xl px-6 py-16 text-center">
-          <h2 className="text-3xl font-semibold tracking-tight text-foreground">
-            Ready when you are.
-          </h2>
-          <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">
-            Every required step, checked before a case closes.
-          </p>
-          <div className="mt-8">
-            <TrialCta placement="home_end" />
+      {!signupsClosed() && (
+        <section className="border-t border-border bg-secondary/50">
+          <div className="mx-auto w-full max-w-5xl px-6 py-16 text-center">
+            <h2 className="text-3xl font-semibold tracking-tight text-foreground">
+              Ready when you are.
+            </h2>
+            <p className="mx-auto mt-3 max-w-xl text-lg text-muted-foreground">
+              Every required step, checked before a case closes.
+            </p>
+            <div className="mt-8">
+              <TrialCta placement="home_end" />
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

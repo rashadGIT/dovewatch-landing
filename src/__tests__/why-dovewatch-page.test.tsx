@@ -16,7 +16,7 @@ function escapeRegExp(text: string) {
 describe('WhyDoveWatchPage', () => {
   beforeEach(() => {
     resetPlansCache();
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] } as Response);
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [{ tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5 }] } as Response);
   });
 
   it('shows the heading, the four reasons and a way to reach us', async () => {

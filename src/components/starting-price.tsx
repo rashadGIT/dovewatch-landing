@@ -15,6 +15,8 @@ export interface PlanSummary {
   /** Lowest monthly price in cents; null while loading, on error or with no plans. */
   startingCents: number | null;
   trialDays: number;
+  /** The API answered with no plans: nothing is on sale, so say nothing. */
+  noPlans: boolean;
 }
 
 // Shares one request with every other caller on the page (see getPlans).
@@ -24,6 +26,7 @@ export function usePlanSummary(): PlanSummary {
     loading: true,
     startingCents: null,
     trialDays: DEFAULT_TRIAL_DAYS,
+    noPlans: false,
   });
 
   useEffect(() => {
@@ -35,11 +38,17 @@ export function usePlanSummary(): PlanSummary {
             loading: false,
             startingCents: startingPriceCents(plans),
             trialDays: trialDaysOf(plans),
+            noPlans: plans.length === 0,
           });
       })
       .catch(() => {
         if (active)
-          setSummary({ loading: false, startingCents: null, trialDays: DEFAULT_TRIAL_DAYS });
+          setSummary({
+            loading: false,
+            startingCents: null,
+            trialDays: DEFAULT_TRIAL_DAYS,
+            noPlans: false,
+          });
       });
     return () => {
       active = false;
@@ -52,7 +61,7 @@ export function usePlanSummary(): PlanSummary {
 // The two honest lines that sit beside every trial button. The card
 // requirement is stated here, not hidden in the terms.
 export function StartingPrice() {
-  const { loading, startingCents, trialDays } = usePlanSummary();
+  const { loading, startingCents, trialDays, noPlans } = usePlanSummary();
 
   if (loading) {
     // Reserves the wrapped height (4 lines on a phone, 2 from sm up) so the
@@ -65,6 +74,8 @@ export function StartingPrice() {
       />
     );
   }
+
+  if (noPlans) return null;
 
   return (
     <div className="max-w-xl text-sm leading-5 text-foreground/80" data-testid="starting-price">

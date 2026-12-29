@@ -29,9 +29,13 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.SHARED_TYPES_READ_TOKEN }}
 
+      - run: echo "NEXT_PUBLIC_SIGNUPS_CLOSED=${{ vars.NEXT_PUBLIC_SIGNUPS_CLOSED }}"
+
       - run: npm run build
         env:
           NEXT_PUBLIC_GA_MEASUREMENT_ID: ${{ secrets.NEXT_PUBLIC_GA_MEASUREMENT_ID }}
+          # Law 29 wind-down: repo variable, set to "true" to close signups.
+          NEXT_PUBLIC_SIGNUPS_CLOSED: ${{ vars.NEXT_PUBLIC_SIGNUPS_CLOSED }}
 
       # Scoped to this bucket + this distribution only — see
       # infrastructure/lib/stacks/landing-stack.ts's DoveWatchLandingDeployRole.

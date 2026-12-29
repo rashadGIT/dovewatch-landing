@@ -142,3 +142,21 @@ describe('PricingPlans', () => {
     expect(screen.getByRole('link', { name: /See plans/i })).not.toHaveAttribute('target');
   });
 });
+
+describe('pricing with no plans (Law 29)', () => {
+  beforeEach(() => resetPlansCache());
+
+  it.each([
+    ['an empty list', []],
+    ['a body that is not a list', { closed: true }],
+  ])('renders no cards and no trial note for %s', async (_label, body) => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => body } as Response);
+    const { container } = render(
+      <>
+        <PricingTrialNote />
+        <PricingPlans />
+      </>,
+    );
+    await waitFor(() => expect(container).toBeEmptyDOMElement());
+  });
+});

@@ -46,7 +46,9 @@ async function fetchPlans(): Promise<PlanCatalogEntry[]> {
   if (!res.ok) {
     throw new Error(`Failed to load plans: ${res.status}`);
   }
-  return res.json();
+  // Signups closed (Law 29) means no plans; anything that isn't a list counts as that.
+  const body: unknown = await res.json();
+  return Array.isArray(body) ? (body as PlanCatalogEntry[]) : [];
 }
 
 export function getPlans(): Promise<PlanCatalogEntry[]> {

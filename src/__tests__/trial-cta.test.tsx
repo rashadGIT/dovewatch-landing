@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { TrialCta } from '@/components/trial-cta';
 import { resetPlansCache } from '@/lib/plans-api';
@@ -66,5 +66,15 @@ describe('TrialCta', () => {
     expect(tour).toHaveAttribute('href', '/tour');
     expect(container.querySelector('[data-placement]')?.lastElementChild).toBe(tour);
     expect(await screen.findByText('We ask for a card to start.', { exact: false })).toBeInTheDocument();
+  });
+
+  // Law 29: with no plans there is no card line, so there are no buttons to sit above it.
+  it('hides the buttons when there are no plans', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] } as Response);
+    render(<TrialCta placement="hero" />);
+
+    await waitForElementToBeRemoved(() => screen.queryByRole('link', { name: 'Start your free trial' }));
+    expect(screen.queryByRole('link', { name: 'Get a 15-minute walkthrough' })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('starting-price')).not.toBeInTheDocument();
   });
 });
