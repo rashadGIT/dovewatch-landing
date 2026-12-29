@@ -7,6 +7,8 @@ import { ButtonLink, Button } from '@/components/ui/button';
 import { usePlanSummary } from '@/components/starting-price';
 import { appLinks } from '@/lib/app-links';
 import { trackEvent } from '@/lib/analytics';
+import { signupsClosed } from '@/lib/signups';
+import { SignupsClosedNotice } from '@/components/signups-closed';
 import { formatPrice } from '@/lib/plans-api';
 import { TOUR_STEPS, type TourStep } from '@/content/tour';
 
@@ -82,7 +84,8 @@ export function TourPlayer() {
   const moved = useRef(false);
   const labelId = useId();
   const atEnd = index === TOTAL;
-  const { loading: plansLoading, startingCents, trialDays } = usePlanSummary();
+  const { loading: plansLoading, startingCents, trialDays, noPlans } = usePlanSummary();
+  const closed = signupsClosed();
   const step = atEnd ? null : TOUR_STEPS[index];
 
   const go = (next: number) => {
@@ -147,46 +150,61 @@ export function TourPlayer() {
         </div>
       ) : (
         <div className="mx-auto max-w-xl rounded-2xl border border-border bg-card px-6 py-12 text-center">
-          <h2
-            ref={headingRef}
-            tabIndex={-1}
-            className="text-2xl font-semibold text-foreground outline-none sm:text-3xl"
-          >
-            See it with your own prices
-          </h2>
-          <p className="mt-3 text-muted-foreground">
-            In 15 minutes we&apos;ll walk through DoveWatch with your own price list and your own
-            services.
-          </p>
-          <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
-            <ButtonLink
-              href="/contact?topic=walkthrough"
-              className="min-h-11 px-6"
-              onClick={() => trackEvent('walkthrough_click', { placement: 'tour_end' })}
-            >
-              Get a 15-minute walkthrough
-            </ButtonLink>
-            <ButtonLink
-              href={appLinks.trial}
-              variant="outline"
-              className="min-h-11 px-6"
-              onClick={() => trackEvent('trial_start_click', { placement: 'tour_end' })}
-            >
-              Start your free trial
-            </ButtonLink>
-          </div>
-          {/* Shown once the plans settle, so the line never grows a price mid-read. */}
-          <div className="mt-5 min-h-10 text-sm text-foreground/80">
-            {!plansLoading && (
-              <>
-                <p>
-                  Or try it yourself: {trialDays} days free
-                  {startingCents !== null && `, from ${formatPrice(startingCents)} a month`}.
-                </p>
-                <p>We ask for a card to start. Cancel within the {trialDays} days and you pay nothing.</p>
-              </>
-            )}
-          </div>
+          {closed ? (
+            <>
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-2xl font-semibold text-foreground outline-none sm:text-3xl"
+              >
+                That&apos;s the tour
+              </h2>
+              <SignupsClosedNotice className="mt-5" />
+            </>
+          ) : (
+            <>
+              <h2
+                ref={headingRef}
+                tabIndex={-1}
+                className="text-2xl font-semibold text-foreground outline-none sm:text-3xl"
+              >
+                See it with your own prices
+              </h2>
+              <p className="mt-3 text-muted-foreground">
+                In 15 minutes we&apos;ll walk through DoveWatch with your own price list and your own
+                services.
+              </p>
+              <div className="mt-7 flex flex-col items-stretch justify-center gap-3 sm:flex-row">
+                <ButtonLink
+                  href="/contact?topic=walkthrough"
+                  className="min-h-11 px-6"
+                  onClick={() => trackEvent('walkthrough_click', { placement: 'tour_end' })}
+                >
+                  Get a 15-minute walkthrough
+                </ButtonLink>
+                <ButtonLink
+                  href={appLinks.trial}
+                  variant="outline"
+                  className="min-h-11 px-6"
+                  onClick={() => trackEvent('trial_start_click', { placement: 'tour_end' })}
+                >
+                  Start your free trial
+                </ButtonLink>
+              </div>
+              {/* Shown once the plans settle, so the line never grows a price mid-read. */}
+              <div className="mt-5 min-h-10 text-sm text-foreground/80">
+                {!plansLoading && !noPlans && (
+                  <>
+                    <p>
+                      Or try it yourself: {trialDays} days free
+                      {startingCents !== null && `, from ${formatPrice(startingCents)} a month`}.
+                    </p>
+                    <p>We ask for a card to start. Cancel within the {trialDays} days and you pay nothing.</p>
+                  </>
+                )}
+              </div>
+            </>
+          )}
           <button
             type="button"
             onClick={() => go(0)}
@@ -221,10 +239,10 @@ export function TourPlayer() {
           ))}
         </ol>
         <Button onClick={() => go(index + 1)} disabled={atEnd} className="disabled:opacity-40">
-          {index === TOTAL - 1 ? 'See it with your prices' : 'Next'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          {index === TOTAL - 1 ? (closed ? 'Finish' : 'See it with your prices') : 'Next'} <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Button>
       </div>
-      {!atEnd && (
+      {!atEnd && !closed && (
         <p className="mt-5 text-center">
           <Link
             href="/contact?topic=walkthrough"

@@ -11,7 +11,7 @@ describe('Your records stay yours (pricing, Law 11)', () => {
   beforeEach(() => {
     resetPlansCache();
     resetFoundingOfferCache();
-    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] } as Response);
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [{ tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5 }] } as Response);
   });
 
   it('says the approved three lines, word for word', () => {

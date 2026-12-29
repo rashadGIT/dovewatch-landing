@@ -5,6 +5,7 @@ import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
 import { FoundingOffer } from '@/components/founding-offer';
 import { RecordsStayYours } from '@/components/records-stay-yours';
 import { appLinks } from '@/lib/app-links';
+import { signupsClosed } from '@/lib/signups';
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -16,28 +17,33 @@ export const metadata: Metadata = {
 export default function PricingPage() {
   return (
     <Section className="text-center">
-      <h1 className="text-3xl font-semibold text-foreground">Choose a plan</h1>
+      <h1 className="text-3xl font-semibold text-foreground">
+        {signupsClosed() ? 'Pricing' : 'Choose a plan'}
+      </h1>
       <p className="mx-auto mt-2 max-w-xl text-muted-foreground">
-        Sized around what an independent funeral home actually needs, from a single location to a
-        multi-location group. No per-case pricing. Growth adds multi-location, analytics and
-        tribute videos.
+        {signupsClosed()
+          ? 'Plans for existing customers are managed in Settings.'
+          : 'Sized around what an independent funeral home actually needs, from a single location to a multi-location group. No per-case pricing. Growth adds multi-location, analytics and tribute videos.'}
       </p>
       <PricingTrialNote />
       <FoundingOffer placement="pricing" className="mt-6" />
       <PricingPlans />
       <RecordsStayYours className="mt-10" />
-      <p className="mt-6 text-sm text-muted-foreground">
-        Already have an account?{' '}
-        <Link
-          href={appLinks.login}
-          className="inline-flex items-center gap-1 text-primary hover:underline"
-        >
-          Sign In
-          <span aria-hidden="true" className="text-[0.85em] opacity-70">
-            &#8599;
-          </span>
-        </Link>
-      </p>
+      {/* The closed notice above already carries the sign-in link. */}
+      {!signupsClosed() && (
+        <p className="mt-6 text-sm text-muted-foreground">
+          Already have an account?{' '}
+          <Link
+            href={appLinks.login}
+            className="inline-flex items-center gap-1 text-primary hover:underline"
+          >
+            Sign In
+            <span aria-hidden="true" className="text-[0.85em] opacity-70">
+              &#8599;
+            </span>
+          </Link>
+        </p>
+      )}
     </Section>
   );
 }

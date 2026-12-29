@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import { StartingPrice } from '@/components/starting-price';
 import { resetPlansCache } from '@/lib/plans-api';
 
@@ -60,11 +60,15 @@ describe('StartingPrice', () => {
     expect(screen.queryByRole('link')).not.toBeInTheDocument();
   });
 
-  it('never shows a price for an empty plan list, and still states the card line', async () => {
-    respondWith([]);
-    render(<StartingPrice />);
-    expect(await screen.findByText(LINE_2)).toBeInTheDocument();
-    expect(screen.queryByText(/\$/)).not.toBeInTheDocument();
+  // Law 29: no plans means nothing is on sale, so no trial or price copy.
+  it.each([
+    ['an empty plan list', []],
+    ['a body that is not a list', { closed: true }],
+  ])('renders nothing for %s', async (_label, body) => {
+    respondWith(body);
+    const { container } = render(<StartingPrice />);
+    await waitForElementToBeRemoved(() => screen.queryByTestId('starting-price-loading'));
+    expect(container).toBeEmptyDOMElement();
   });
 
   it('never claims there is no card or that we will email', async () => {

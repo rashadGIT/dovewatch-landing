@@ -8,6 +8,7 @@ import { Logo } from './logo';
 import { ButtonLink } from './ui/button';
 import { appLinks } from '@/lib/app-links';
 import { trackEvent } from '@/lib/analytics';
+import { signupsClosed } from '@/lib/signups';
 
 const navLinks = [
   { href: '/features', label: 'Features' },
@@ -21,6 +22,7 @@ const MOBILE_NAV_ID = 'mobile-nav';
 
 export function Header() {
   const pathname = usePathname();
+  const closed = signupsClosed();
   // The menu remembers the page it was opened on, so any navigation (logo,
   // back button, a link elsewhere) closes it without a state-setting effect.
   const [openOn, setOpenOn] = useState<string | null>(null);
@@ -76,13 +78,15 @@ export function Header() {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <ButtonLink
-            href={appLinks.trial}
-            className="min-h-11 max-lg:hidden"
-            onClick={() => trackEvent('trial_start_click', { placement: 'header' })}
-          >
-            Start free trial
-          </ButtonLink>
+          {!closed && (
+            <ButtonLink
+              href={appLinks.trial}
+              className="min-h-11 max-lg:hidden"
+              onClick={() => trackEvent('trial_start_click', { placement: 'header' })}
+            >
+              Start free trial
+            </ButtonLink>
+          )}
           <ButtonLink
             href={appLinks.login}
             variant="outline"
@@ -136,13 +140,15 @@ export function Header() {
               );
             })}
           </ul>
-          <ButtonLink
-            href={appLinks.trial}
-            className="mt-3 min-h-11 w-full"
-            onClick={() => trackEvent('trial_start_click', { placement: 'mobile_menu' })}
-          >
-            Start your free trial
-          </ButtonLink>
+          {!closed && (
+            <ButtonLink
+              href={appLinks.trial}
+              className="mt-3 min-h-11 w-full"
+              onClick={() => trackEvent('trial_start_click', { placement: 'mobile_menu' })}
+            >
+              Start your free trial
+            </ButtonLink>
+          )}
         </nav>
       )}
     </header>

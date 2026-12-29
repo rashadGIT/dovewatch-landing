@@ -2,9 +2,11 @@
 
 import Link from 'next/link';
 import { ButtonLink } from '@/components/ui/button';
-import { StartingPrice } from '@/components/starting-price';
+import { StartingPrice, usePlanSummary } from '@/components/starting-price';
+import { SignupsClosedNotice } from '@/components/signups-closed';
 import { appLinks } from '@/lib/app-links';
 import { trackEvent } from '@/lib/analytics';
+import { signupsClosed } from '@/lib/signups';
 import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
 interface TrialCtaProps {
@@ -16,26 +18,43 @@ interface TrialCtaProps {
 
 // The one ask, repeated everywhere: start the trial, or get a walkthrough.
 // Buttons stack full-width on a phone and keep a 44px target.
-export function TrialCta({ placement, tourLink = false }: TrialCtaProps) {
+export function TrialCta(props: TrialCtaProps) {
+  // A closed build asks for nothing, so it doesn't fetch the plans either.
+  if (signupsClosed()) {
+    return (
+      <div data-placement={props.placement}>
+        <SignupsClosedNotice />
+      </div>
+    );
+  }
+  return <TrialAsk {...props} />;
+}
+
+function TrialAsk({ placement, tourLink = false }: TrialCtaProps) {
+  // No plans on sale means no card line below, so no buttons either.
+  const { noPlans } = usePlanSummary();
+
   return (
     <div data-placement={placement} className="flex flex-col items-center gap-4">
-      <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
-        <ButtonLink
-          href={appLinks.trial}
-          className="min-h-11 px-6"
-          onClick={() => trackEvent('trial_start_click', { placement })}
-        >
-          Start your free trial
-        </ButtonLink>
-        <ButtonLink
-          href="/contact?topic=walkthrough"
-          variant="outline"
-          className="min-h-11 px-6"
-          onClick={() => trackEvent('walkthrough_click', { placement })}
-        >
-          Get a 15-minute walkthrough
-        </ButtonLink>
-      </div>
+      {!noPlans && (
+        <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
+          <ButtonLink
+            href={appLinks.trial}
+            className="min-h-11 px-6"
+            onClick={() => trackEvent('trial_start_click', { placement })}
+          >
+            Start your free trial
+          </ButtonLink>
+          <ButtonLink
+            href="/contact?topic=walkthrough"
+            variant="outline"
+            className="min-h-11 px-6"
+            onClick={() => trackEvent('walkthrough_click', { placement })}
+          >
+            Get a 15-minute walkthrough
+          </ButtonLink>
+        </div>
+      )}
       <p data-testid="trial-records-line" className="max-w-xl text-sm leading-5 text-foreground/80">
         {TRIAL_RECORDS_LINE}
       </p>
