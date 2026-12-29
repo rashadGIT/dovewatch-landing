@@ -33,14 +33,17 @@ export function Footer({ trademarkOwner = TRADEMARK_OWNER }: { trademarkOwner?: 
         </nav>
         {/* ™ once on the site, here (ADR-12): never ® until the registration issues. */}
         <div className="flex flex-col items-center gap-1 text-center lg:items-end lg:text-right">
-          <nav aria-label="Legal" className="flex gap-x-4 text-xs">
-            <Link href="/security" className="inline-block py-2 hover:text-foreground">
+          <nav aria-label="Legal" className="flex gap-x-4 text-xs leading-5">
+            <Link href="/your-data" className="inline-block py-3 hover:text-foreground">
+              Your data
+            </Link>
+            <Link href="/security" className="inline-block py-3 hover:text-foreground">
               Security
             </Link>
-            <Link href="/terms" className="inline-block py-2 hover:text-foreground">
+            <Link href="/terms" className="inline-block py-3 hover:text-foreground">
               Terms
             </Link>
-            <Link href="/privacy" className="inline-block py-2 hover:text-foreground">
+            <Link href="/privacy" className="inline-block py-3 hover:text-foreground">
               Privacy
             </Link>
           </nav>

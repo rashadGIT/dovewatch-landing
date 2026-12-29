@@ -14,6 +14,8 @@ import PricingPage from '@/app/pricing/page';
 import AboutPage, { metadata as aboutMetadata } from '@/app/about/page';
 import HomePage from '@/app/page';
 import WhyDoveWatchPage from '@/app/why-dovewatch/page';
+import YourDataPage, { metadata as yourDataMetadata } from '@/app/your-data/page';
+import { YourData } from '@/components/your-data';
 import { resetPlansCache } from '@/lib/plans-api';
 import { resetFoundingOfferCache } from '@/lib/founding-offer-api';
 import { COMPETITOR_PRODUCTS } from '@/lib/competitors';
@@ -97,7 +99,8 @@ describe('Law 20 ownership copy guard', () => {
     for (const text of texts) {
       expectClean('records-copy.ts', text);
       // Records, not "data" or "export" (research: docs/research/2026-12-26-law11-leaving).
-      expect(text).not.toMatch(/\b(data|exports?|migration)\b/i);
+      // "Your data" is the name of the page the Law 29 carve-out links to.
+      expect(text.replace(recordsCopy.SEE_YOUR_DATA, '')).not.toMatch(/\b(data|exports?|migration)\b/i);
     }
   });
 
@@ -118,5 +121,30 @@ describe('Law 20 ownership copy guard', () => {
 
     const why = render(createElement(WhyDoveWatchPage));
     expectClean('Why card', why.getByTestId('independence-card').textContent ?? '');
+  });
+
+  // Law 29: /your-data takes the same list, plus no "guarantee".
+  describe('/your-data', () => {
+    const GUARANTEE = /\bguarantee[sd]?\b/i;
+    const check = (label: string, value: string) => {
+      expectClean(label, value);
+      expect(value).not.toMatch(GUARANTEE);
+    };
+
+    it('the rules match whole words', () => {
+      expect('We guarantee it, as guaranteed.').toMatch(GUARANTEE);
+      expect(() => expectClean('probe', 'whatever happens, every time, view-only')).not.toThrow();
+    });
+
+    it('the page and its description are clean, with the switches off and on', () => {
+      check('/your-data description', String(yourDataMetadata.description));
+      const off = render(createElement(YourDataPage));
+      check('/your-data', off.container.textContent ?? '');
+      off.unmount();
+      const on = render(
+        createElement(YourData, { stewardNamed: true, reserveFunded: true, custodyDeletionConfirmed: true }),
+      );
+      check('/your-data, switches on', on.container.textContent ?? '');
+    });
   });
 });

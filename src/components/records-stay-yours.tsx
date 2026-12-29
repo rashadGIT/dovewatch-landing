@@ -1,5 +1,6 @@
 import { FolderDown } from 'lucide-react';
 import { Card } from '@/components/ui/card';
+import { WithYourDataLink } from '@/components/with-your-data-link';
 import { PRICING_RECORDS_HEADING, PRICING_RECORDS_LINES } from '@/lib/records-copy';
 
 // The pricing page's promise about leaving (Law 11). Same card and icon as the
@@ -15,7 +16,9 @@ export function RecordsStayYours({ className = '' }: { className?: string }) {
           <h2 className="text-lg font-semibold text-foreground">{PRICING_RECORDS_HEADING}</h2>
           <ul className="mt-2 space-y-2 text-base leading-relaxed text-foreground/80">
             {PRICING_RECORDS_LINES.map((line) => (
-              <li key={line}>{line}</li>
+              <li key={line}>
+                <WithYourDataLink text={line} />
+              </li>
             ))}
           </ul>
         </div>

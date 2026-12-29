@@ -44,6 +44,15 @@ describe('Privacy Policy page', () => {
     ).toBeInTheDocument();
   });
 
+  it('says records are kept after the read-only days until the home asks for deletion (Law 11)', () => {
+    const { container } = render(<PrivacyPage />);
+
+    const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+    expect(text).toContain(
+      'After the 30 read-only days, the account is locked, but any funeral director on the account can still sign in to download Customer Data. We keep Customer Data until you ask us to delete it. Deleted Customer Data then follows the deleted-case schedule above, subject to any legal hold.',
+    );
+  });
+
   it('links to the terms of service and sets a canonical URL', () => {
     render(<PrivacyPage />);
 
@@ -66,5 +75,17 @@ describe('Privacy Policy page', () => {
     render(<PrivacyPage />);
 
     expect(screen.getByText(/funeral home, your role, message/)).toBeInTheDocument();
+  });
+
+  it('says what happens to records and backups if DoveWatch closes (Law 29)', () => {
+    const { container } = render(<PrivacyPage />);
+
+    const text = (container.querySelector('section#retention')!.textContent ?? '').replace(/\s+/g, ' ');
+    expect(text).toContain('Backups are kept for 35 days and then overwritten.');
+    expect(text).not.toContain('limited period');
+    expect(text).toContain(
+      'If DoveWatch closes, accounts stay available read-only for 12 months after the Closing Date (defined in our Terms). Within 30 days after that period ends we delete Customer Data, and backups are erased within 35 days after that. Custody audit logs are kept sealed until their retention period (10 years) ends.',
+    );
+    expect(text).not.toContain('then deleted');
   });
 });

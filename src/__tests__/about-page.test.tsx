@@ -47,12 +47,13 @@ describe('AboutPage (Law 20)', () => {
     expect(formatConfirmedOn('2026-12-25')).toBe('December 25, 2026');
   });
 
-  it('describes the records download exactly as it works: one file, read-only for 30 days, kept until deletion is asked for', () => {
+  it('describes the records download exactly as it works: one file, view-only for 30 days, kept until deletion is asked for or DoveWatch closes', () => {
     render(<AboutPage />);
 
     const records = screen.getByTestId('about-records');
     expect(records).toHaveTextContent(EXPORT_LINE);
     expect(records).not.toHaveTextContent(/export everything|all your data/i);
+    expect(within(records).getByRole('link', { name: 'Your data' })).toHaveAttribute('href', '/your-data');
     expect(within(records).getByRole('link', { name: 'security page' })).toHaveAttribute('href', '/security');
   });
 

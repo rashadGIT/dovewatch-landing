@@ -75,13 +75,23 @@ describe('Terms of Service page', () => {
     );
   });
 
+  it('says records are kept after the read-only days until the home asks for deletion (Law 11)', () => {
+    const { container } = render(<TermsPage />);
+
+    const text = (container.textContent ?? '').replace(/\s+/g, ' ');
+    expect(text).toContain(
+      'After the 30 read-only days, the account is locked, but any funeral director on the account can still sign in to download Customer Data. We keep Customer Data until you ask us to delete it. Deleted Customer Data then follows the deleted-case schedule above, subject to any legal hold.',
+    );
+  });
+
   it('links to the privacy policy and the contact page', () => {
     render(<TermsPage />);
 
-    expect(screen.getByRole('link', { name: 'Privacy Policy' })).toHaveAttribute(
-      'href',
+    // "Your data" links the page; the closing section links its retention part.
+    expect(screen.getAllByRole('link', { name: 'Privacy Policy' }).map((l) => l.getAttribute('href'))).toEqual([
       '/privacy',
-    );
+      '/privacy#retention',
+    ]);
     for (const link of screen.getAllByRole('link', { name: 'contact page' })) {
       expect(link).toHaveAttribute('href', '/contact');
     }
@@ -89,5 +99,15 @@ describe('Terms of Service page', () => {
 
   it('sets a canonical URL for /terms', () => {
     expect(metadata.alternates?.canonical).toBe('/terms');
+  });
+
+  it('has the closing section, word for word (Law 29)', () => {
+    const { container } = render(<TermsPage />);
+
+    const closing = container.querySelector('section#closing');
+    expect(closing).not.toBeNull();
+    expect((closing!.querySelector('p')!.textContent ?? '').replace(/\s+/g, ' ')).toBe(
+      'If we decide to stop providing the Service, we will email the account owner and every funeral director on each account at least 90 days before accounts become read-only (the \u201cClosing Date\u201d). From the date of that notice, we may stop new sign-ups, plan changes and offers, including the founding discount offer; a founding discount already claimed lasts until the subscription ends. Unused referral credits end on the Closing Date and aren\u2019t paid out. Until the Closing Date, the Service continues under these Terms, and we will not charge fees for any period after it; we will refund prepaid fees for any period after the Closing Date. From the Closing Date until at least 12 months after it, each account whose Customer Data we still hold will be available read-only so you can view and export it. This includes accounts that were cancelled. It does not include accounts deleted at the customer\u2019s request or suspended or terminated under Suspension and termination. When that period ends, we will delete Customer Data as described in our Privacy Policy, except records we must keep longer under law or a retention lock described there. If events outside our reasonable control, such as insolvency or the death or incapacity of our Owner-Founder, prevent this notice, we will give as much notice and export time as we reasonably can. This section binds any successor or assignee, and we will not change it to shorten these periods for existing customers.',
+    );
   });
 });

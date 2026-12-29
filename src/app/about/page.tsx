@@ -4,6 +4,7 @@ import { Building2, FolderDown, UserRound } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
+import { WithYourDataLink } from '@/components/with-your-data-link';
 import { OG_BASE } from '@/lib/seo';
 import {
   FOUNDER_DISPLAY,
@@ -67,7 +68,9 @@ export default function AboutPage() {
             <FolderDown className="h-5 w-5" aria-hidden="true" />
           </span>
           <h2 className="mt-3 text-lg font-semibold text-foreground">Your records stay yours</h2>
-          <p className="mt-2 max-w-3xl text-base leading-relaxed text-foreground/80">{EXPORT_LINE}</p>
+          <p className="mt-2 max-w-3xl text-base leading-relaxed text-foreground/80">
+            <WithYourDataLink text={EXPORT_LINE} />
+          </p>
           <p className="mt-3 max-w-3xl text-base leading-relaxed text-foreground/80">
             How we protect them is on our{' '}
             <Link href="/security" className="font-medium text-primary underline underline-offset-2">

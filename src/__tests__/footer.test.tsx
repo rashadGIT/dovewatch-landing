@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import { Footer } from '@/components/footer';
 import { TRADEMARK_OWNER } from '@/lib/seo';
 
@@ -23,6 +23,17 @@ describe('Footer', () => {
     expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/security');
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+  });
+
+  // Law 29: first of the legal links, each a 44px target (py-3 on a 20px line).
+  it('puts Your data first among the legal links', () => {
+    render(<Footer />);
+
+    const links = within(screen.getByRole('navigation', { name: 'Legal' })).getAllByRole('link');
+    expect(links.map((link) => link.textContent)).toEqual(['Your data', 'Security', 'Terms', 'Privacy']);
+    expect(links[0]).toHaveAttribute('href', '/your-data');
+    for (const link of links) expect(link.className).toMatch(/\bpy-3\b/);
+    expect(screen.getByRole('navigation', { name: 'Legal' }).className).toMatch(/\bleading-5\b/);
   });
 
   it('links vendors to the app\'s Contractor Network join page', () => {

@@ -1,6 +1,13 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { LegalDocument, type LegalSection } from '@/components/legal-document';
+import {
+  BACKUP_ERASE_DAYS,
+  CUSTODY_DELETION_CONFIRMED,
+  CUSTODY_LOG_RETENTION_YEARS,
+  DELETE_WITHIN_DAYS,
+  READ_ONLY_MONTHS,
+} from '@/lib/data-promises';
 
 export const metadata: Metadata = {
   title: 'Privacy Policy',
@@ -9,7 +16,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/privacy' },
 };
 
-const LAST_UPDATED = 'December 20, 2026';
+const LAST_UPDATED = 'December 28, 2026';
 
 // Draft written from how the product actually handles data (hosting,
 // integrations, AI features, retention). Have counsel review before relying
@@ -186,13 +193,27 @@ const SECTIONS: LegalSection[] = [
     id: 'retention',
     title: 'Retention',
     body: (
-      <p>
-        We keep Customer Data for as long as the funeral home&rsquo;s account is active. A deleted
-        case can be restored for 90 days, after which it may be archived to support
-        funeral-home record-retention obligations and then permanently deleted. After a cancellation
-        takes effect, the account stays available read-only for 30 days so the funeral home can
-        export its data. Backups are kept for a limited period and then overwritten.
-      </p>
+      <>
+        <p>
+          We keep Customer Data for as long as the funeral home&rsquo;s account is active. A deleted
+          case can be restored for 90 days, after which it may be archived to support
+          funeral-home record-retention obligations and then permanently deleted. After a cancellation
+          takes effect, the account stays available read-only for 30 days so the funeral home can
+          export its data. After the 30 read-only days, the account is locked, but any funeral
+          director on the account can still sign in to download Customer Data. We keep Customer Data
+          until you ask us to delete it. Deleted Customer Data then follows the deleted-case schedule
+          above, subject to any legal hold. Backups are kept for {BACKUP_ERASE_DAYS} days and then
+          overwritten.
+        </p>
+        <p>
+          If DoveWatch closes, accounts stay available read-only for {READ_ONLY_MONTHS} months after
+          the Closing Date (defined in our <Link href="/terms#closing">Terms</Link>). Within{' '}
+          {DELETE_WITHIN_DAYS} days after that period ends we delete Customer Data, and backups are
+          erased within {BACKUP_ERASE_DAYS} days after that. Custody audit logs are kept sealed until
+          their retention period ({CUSTODY_LOG_RETENTION_YEARS} years) ends
+          {CUSTODY_DELETION_CONFIRMED ? ' and are then deleted' : ''}.
+        </p>
+      </>
     ),
   },
   {
