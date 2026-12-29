@@ -5,6 +5,7 @@ import { ButtonLink } from '@/components/ui/button';
 import { StartingPrice } from '@/components/starting-price';
 import { appLinks } from '@/lib/app-links';
 import { trackEvent } from '@/lib/analytics';
+import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
 interface TrialCtaProps {
   /** Where on the site this sits; sent with the click events. */
@@ -35,6 +36,9 @@ export function TrialCta({ placement, tourLink = false }: TrialCtaProps) {
           Get a 15-minute walkthrough
         </ButtonLink>
       </div>
+      <p data-testid="trial-records-line" className="max-w-xl text-sm leading-5 text-foreground/80">
+        {TRIAL_RECORDS_LINE}
+      </p>
       <StartingPrice />
       {tourLink && (
         <Link

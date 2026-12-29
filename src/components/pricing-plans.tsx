@@ -7,6 +7,7 @@ import { appLinks } from '@/lib/app-links';
 import { formatPrice, getPlans, type PlanCatalogEntry } from '@/lib/plans-api';
 import { usePlanSummary } from '@/components/starting-price';
 import { trackEvent } from '@/lib/analytics';
+import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
 // The honest terms, right under the heading: the length comes from the API.
 export function PricingTrialNote() {
@@ -106,6 +107,9 @@ export function PricingPlans() {
             Start free trial
             <span className="sr-only"> on {plan.label}</span>
           </ButtonLink>
+          <p data-testid="trial-records-line" className="mt-2 text-xs leading-5 text-muted-foreground">
+            {TRIAL_RECORDS_LINE}
+          </p>
         </div>
       ))}
 
@@ -124,6 +128,10 @@ export function PricingPlans() {
         <ButtonLink href="/contact" variant="outline" className="mt-5 min-h-11">
           Contact Sales
         </ButtonLink>
+        {/* Same height as the records line under the trial buttons, so all three buttons line up side by side. */}
+        <p aria-hidden="true" className="invisible mt-2 hidden text-xs leading-5 sm:block">
+          {TRIAL_RECORDS_LINE}
+        </p>
       </div>
     </div>
   );

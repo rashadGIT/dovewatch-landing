@@ -4,6 +4,7 @@ import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
 import { appLinks } from '@/lib/app-links';
 import { resetPlansCache } from '@/lib/plans-api';
 import { trackEvent } from '@/lib/analytics';
+import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
 jest.mock('@/lib/analytics', () => ({ trackEvent: jest.fn() }));
 
@@ -41,6 +42,28 @@ describe('PricingPlans', () => {
     );
     expect(screen.getByText('Most popular')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Contact Sales' })).toHaveAttribute('href', '/contact');
+  });
+
+  it('puts the records line right under each plan card\'s Start free trial button', async () => {
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [
+        { tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5 },
+        { tier: 'growth', label: 'Growth', priceCents: 24900, seatLimit: 15, popular: true },
+      ],
+    } as Response);
+
+    render(<PricingPlans />);
+
+    const lines = await screen.findAllByTestId('trial-records-line');
+    expect(lines).toHaveLength(2);
+    for (const tier of ['Starter', 'Growth']) {
+      const button = screen.getByRole('link', { name: `Start free trial on ${tier}` });
+      const line = button.nextElementSibling;
+      expect(line).toHaveAttribute('data-testid', 'trial-records-line');
+      expect(line).toHaveTextContent(TRIAL_RECORDS_LINE);
+    }
+    expect(TRIAL_RECORDS_LINE).toBe('Your records stay yours. Download them from Settings.');
   });
 
   it('fires both the plan-select and trial-start events from a card', async () => {

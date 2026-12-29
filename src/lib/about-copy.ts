@@ -13,4 +13,4 @@ export const STORY =
 export const DECISIONS = 'Decisions about DoveWatch are made by its founder, based on what funeral homes tell us.';
 
 export const EXPORT_LINE =
-  'Any funeral director on your account can download every case and its documents from Settings at any time, including for 30 days after a cancellation, while the account is read-only.';
+  'Any funeral director on your account can download all your records, with their documents, in one file from Settings. When your plan ends, the account stays read-only for 30 days. Your records are kept until you ask us to delete them, and deletion then follows our Terms.';
