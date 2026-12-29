@@ -1,6 +1,6 @@
 import { test, expect } from './fixtures';
 
-const routes = ['/', '/features', '/why-dovewatch', '/about', '/pricing', '/contact', '/privacy', '/security', '/terms'];
+const routes = ['/', '/features', '/why-dovewatch', '/about', '/pricing', '/contact', '/privacy', '/security', '/terms', '/your-data'];
 
 for (const route of routes) {
   test(`${route || '/'} has title, description, canonical, and OG/Twitter tags`, async ({

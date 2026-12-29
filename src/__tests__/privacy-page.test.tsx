@@ -76,4 +76,16 @@ describe('Privacy Policy page', () => {
 
     expect(screen.getByText(/funeral home, your role, message/)).toBeInTheDocument();
   });
+
+  it('says what happens to records and backups if DoveWatch closes (Law 29)', () => {
+    const { container } = render(<PrivacyPage />);
+
+    const text = (container.querySelector('section#retention')!.textContent ?? '').replace(/\s+/g, ' ');
+    expect(text).toContain('Backups are kept for 35 days and then overwritten.');
+    expect(text).not.toContain('limited period');
+    expect(text).toContain(
+      'If DoveWatch closes, accounts stay available read-only for 12 months after the Closing Date (defined in our Terms). Within 30 days after that period ends we delete Customer Data, and backups are erased within 35 days after that. Custody audit logs are kept sealed until their retention period (10 years) ends.',
+    );
+    expect(text).not.toContain('then deleted');
+  });
 });

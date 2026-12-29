@@ -15,7 +15,7 @@ test('pricing shows the records promise below the plans and under each trial but
   await expect(block).toContainText('Download your case files and documents in one file whenever you need them. No fee.');
   await expect(block).toContainText('Monthly or yearly billing. Cancel any time in Settings.');
   await expect(block).toContainText(
-    'After your plan ends: 30 days read-only, then your records are kept until you ask us to delete them (deletion follows our Terms).',
+    'After your plan ends: 30 days view-only, then your records are kept until you ask us to delete them or until DoveWatch closes (see Your data). Deletion follows our Terms.',
   );
 
   const lines = page.getByTestId('trial-records-line');

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
 };
 
-const LAST_UPDATED = 'December 25, 2026';
+const LAST_UPDATED = 'December 28, 2026';
 
 // Draft terms written from how the product actually works (billing,
 // Stripe Connect, QuickBooks, retention). Have counsel review before relying
@@ -267,6 +267,34 @@ const SECTIONS: LegalSection[] = [
         immediately where needed to protect the Service, other customers, or the law. Sections that
         by their nature should survive termination (including fees owed, your data, disclaimers,
         limits of liability, and indemnity) survive.
+      </p>
+    ),
+  },
+  {
+    // Law 29. The exact text is pinned by terms-page.test.tsx and matches
+    // docs/legal/law29-wind-down.md. HELD for counsel.
+    id: 'closing',
+    title: 'If we stop providing the Service',
+    body: (
+      <p>
+        If we decide to stop providing the Service, we will email the account owner and every funeral
+        director on each account at least 90 days before accounts become read-only (the
+        &ldquo;Closing Date&rdquo;). From the date of that notice, we may stop new sign-ups, plan
+        changes and offers, including the founding discount offer; a founding discount already
+        claimed lasts until the subscription ends. Unused referral credits end on the Closing Date
+        and aren&rsquo;t paid out. Until the Closing Date, the Service continues under these Terms,
+        and we will not charge fees for any period after it; we will refund prepaid fees for any
+        period after the Closing Date. From the Closing Date until at least 12 months after it, each
+        account whose Customer Data we still hold will be available read-only so you can view and
+        export it. This includes accounts that were cancelled. It does not include accounts deleted
+        at the customer&rsquo;s request or suspended or terminated under{' '}
+        <a href="#termination">Suspension and termination</a>. When that period ends, we will delete
+        Customer Data as described in our <Link href="/privacy#retention">Privacy Policy</Link>,
+        except records we must keep longer under law or a retention lock described there. If events
+        outside our reasonable control, such as insolvency or the death or incapacity of our
+        Owner-Founder, prevent this notice, we will give as much notice and export time as we
+        reasonably can. This section binds any successor or assignee, and we will not change it to
+        shorten these periods for existing customers.
       </p>
     ),
   },

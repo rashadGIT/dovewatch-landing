@@ -1,3 +1,5 @@
+import { CLOSING_CARVE_OUT } from './records-copy';
+
 // About page text (Law 20). It lives here, not in src/app/about/page.tsx,
 // because Next only allows its own named exports from page files, and the
 // tests and the copy guard import it.
@@ -12,5 +14,4 @@ export const STORY =
 
 export const DECISIONS = 'Decisions about DoveWatch are made by its founder, based on what funeral homes tell us.';
 
-export const EXPORT_LINE =
-  'Any funeral director on your account can download all your records, with their documents, in one file from Settings. When your plan ends, the account stays read-only for 30 days. Your records are kept until you ask us to delete them, and deletion then follows our Terms.';
+export const EXPORT_LINE = `Any funeral director on your account can download all your records, with their documents, in one file from Settings. When your plan ends, the account stays view-only for 30 days. Your records are kept until you ask us to delete them ${CLOSING_CARVE_OUT}, and deletion then follows our Terms.`;
