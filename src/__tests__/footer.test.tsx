@@ -17,12 +17,30 @@ describe('Footer', () => {
       'href',
       '/why-dovewatch',
     );
+    expect(screen.getByRole('link', { name: 'Switching to DoveWatch' })).toHaveAttribute(
+      'href',
+      '/switching',
+    );
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     expect(screen.getByRole('link', { name: 'Pricing' })).toHaveAttribute('href', '/pricing');
     expect(screen.getByRole('link', { name: 'Contact' })).toHaveAttribute('href', '/contact');
     expect(screen.getByRole('link', { name: 'Security' })).toHaveAttribute('href', '/security');
     expect(screen.getByRole('link', { name: 'Terms' })).toHaveAttribute('href', '/terms');
     expect(screen.getByRole('link', { name: 'Privacy' })).toHaveAttribute('href', '/privacy');
+  });
+
+  it('keeps the main links and the legal links in two rows, both at body-small size', () => {
+    render(<Footer />);
+
+    const main = screen.getByRole('navigation', { name: 'Footer' });
+    const legal = screen.getByRole('navigation', { name: 'Legal' });
+    const secondRow = legal.parentElement!;
+    expect(secondRow).toHaveClass('border-t', 'pt-4', 'lg:flex-row');
+    expect(secondRow).toHaveTextContent('All rights reserved.');
+    expect(secondRow).not.toContainElement(main);
+    expect(main).toHaveClass('flex-wrap', 'lg:justify-start');
+    expect(legal).toHaveClass('text-sm');
+    expect(legal).not.toHaveClass('text-xs');
   });
 
   it('links vendors to the app\'s Contractor Network join page', () => {

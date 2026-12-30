@@ -8,12 +8,17 @@ import { appLinks } from '@/lib/app-links';
 import { trackEvent } from '@/lib/analytics';
 import { signupsClosed } from '@/lib/signups';
 import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
+import { SWITCHING_CONTACT_PATH, SWITCHING_TALK_CTA } from '@/lib/switching-copy';
 
 interface TrialCtaProps {
   /** Where on the site this sits; sent with the click events. */
   placement: string;
   /** Adds a quiet "or take the 2-minute tour" link last. */
   tourLink?: boolean;
+  /** On /switching, talking about the move comes first and the trial second. */
+  lead?: 'switching';
+  /** For a page that already shows the full "Your records stay yours" card. */
+  hideRecordsLine?: boolean;
 }
 
 // The one ask, repeated everywhere: start the trial, or get a walkthrough.
@@ -30,34 +35,51 @@ export function TrialCta(props: TrialCtaProps) {
   return <TrialAsk {...props} />;
 }
 
-function TrialAsk({ placement, tourLink = false }: TrialCtaProps) {
-  // No plans on sale means no card line below, so no buttons either.
+function TrialAsk({ placement, tourLink = false, lead, hideRecordsLine = false }: TrialCtaProps) {
+  // No plans on sale means no card line below, so no trial or walkthrough
+  // button either. Talking about a move doesn't depend on plans.
   const { noPlans } = usePlanSummary();
 
   return (
     <div data-placement={placement} className="flex flex-col items-center gap-4">
-      {!noPlans && (
+      {(lead === 'switching' || !noPlans) && (
         <div className="flex w-full flex-col items-stretch justify-center gap-3 sm:w-auto sm:flex-row">
-          <ButtonLink
-            href={appLinks.trial}
-            className="min-h-11 px-6"
-            onClick={() => trackEvent('trial_start_click', { placement })}
-          >
-            Start your free trial
-          </ButtonLink>
-          <ButtonLink
-            href="/contact?topic=walkthrough"
-            variant="outline"
-            className="min-h-11 px-6"
-            onClick={() => trackEvent('walkthrough_click', { placement })}
-          >
-            Get a 15-minute walkthrough
-          </ButtonLink>
+          {lead === 'switching' && (
+            <ButtonLink
+              href={SWITCHING_CONTACT_PATH}
+              className="min-h-11 px-6"
+              onClick={() => trackEvent('switching_contact_click', { placement })}
+            >
+              {SWITCHING_TALK_CTA}
+            </ButtonLink>
+          )}
+          {!noPlans && (
+            <ButtonLink
+              href={appLinks.trial}
+              variant={lead === 'switching' ? 'outline' : 'primary'}
+              className="min-h-11 px-6"
+              onClick={() => trackEvent('trial_start_click', { placement })}
+            >
+              Start your free trial
+            </ButtonLink>
+          )}
+          {!noPlans && lead !== 'switching' && (
+            <ButtonLink
+              href="/contact?topic=walkthrough"
+              variant="outline"
+              className="min-h-11 px-6"
+              onClick={() => trackEvent('walkthrough_click', { placement })}
+            >
+              Get a 15-minute walkthrough
+            </ButtonLink>
+          )}
         </div>
       )}
-      <p data-testid="trial-records-line" className="max-w-xl text-sm leading-5 text-foreground/80">
-        {TRIAL_RECORDS_LINE}
-      </p>
+      {!hideRecordsLine && (
+        <p data-testid="trial-records-line" className="max-w-xl text-sm leading-5 text-foreground/80">
+          {TRIAL_RECORDS_LINE}
+        </p>
+      )}
       <StartingPrice />
       {tourLink && (
         <Link

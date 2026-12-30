@@ -125,9 +125,9 @@ test('below 1024px the header hides its trial button and the menu offers one', a
 });
 
 for (const width of [390, 640, 768, 1024]) {
-  test(`home, pricing and tour have no horizontal overflow at ${width}px`, async ({ page }) => {
+  test(`home, pricing, tour, why and switching have no horizontal overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
-    for (const route of ['/', '/pricing', '/tour']) {
+    for (const route of ['/', '/pricing', '/tour', '/why-dovewatch', '/switching']) {
       await page.goto(route);
       await expect(page.getByRole('banner')).toBeVisible();
       await page.waitForLoadState('networkidle');

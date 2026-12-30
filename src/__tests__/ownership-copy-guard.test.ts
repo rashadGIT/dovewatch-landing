@@ -15,6 +15,8 @@ import PricingPage from '@/app/pricing/page';
 import AboutPage, { metadata as aboutMetadata } from '@/app/about/page';
 import HomePage from '@/app/page';
 import WhyDoveWatchPage from '@/app/why-dovewatch/page';
+import SwitchingPage, { metadata as switchingMetadata } from '@/app/switching/page';
+import * as switchingCopy from '@/lib/switching-copy';
 import { resetPlansCache } from '@/lib/plans-api';
 import { resetFoundingOfferCache } from '@/lib/founding-offer-api';
 import { COMPETITOR_PRODUCTS } from '@/lib/competitors';
@@ -51,6 +53,18 @@ function expectClean(label: string, text: string) {
       throw new Error(`${label} breaks the ${rule} rule: "${text}"`);
     }
   }
+}
+
+// Records, not "data" or "export".
+const RECORDS_RULE = /\b(data|exports?|migration)\b/i;
+// Law 39 only: no vague size claims, and the included move is never called
+// free. Not run on the rendered page, which rightly says "free trial".
+const SWITCHING_EXTRA = [/\bmost\b/i, /\bfree\b/i, /\bmany\b/i];
+
+function deepStrings(value: unknown): string[] {
+  if (typeof value === 'string') return [value];
+  if (value && typeof value === 'object') return Object.values(value).flatMap(deepStrings);
+  return [];
 }
 
 function strings(module: Record<string, unknown>): string[] {
@@ -129,5 +143,43 @@ describe('Law 20 ownership copy guard', () => {
 
     const why = render(createElement(WhyDoveWatchPage));
     expectClean('Why card', why.getByTestId('independence-card').textContent ?? '');
+  });
+
+  it('every switching string (Law 39), links and contact copy included, is clean', () => {
+    const texts = deepStrings(switchingCopy);
+    // The walk reaches nested lists and the link strings used on other pages.
+    expect(texts.length).toBeGreaterThan(50);
+    expect(texts).toEqual(
+      expect.arrayContaining([
+        switchingCopy.SWITCHING_PRICING.link,
+        switchingCopy.SWITCHING_WHY_LINK,
+        switchingCopy.SWITCHING_SUCCESS_LINK,
+        switchingCopy.SWITCHING_CONTACT.message,
+        switchingCopy.SWITCHING_DESCRIPTION,
+        switchingCopy.SWITCHING_WHAT_MOVES.stays.items[0],
+      ]),
+    );
+    for (const text of texts) {
+      expectClean('switching-copy.ts', text);
+      expect(text).not.toMatch(RECORDS_RULE);
+      for (const rule of SWITCHING_EXTRA) expect(text).not.toMatch(rule);
+    }
+  });
+
+  it('the rendered switching page and its meta description are clean', async () => {
+    // With a plan on sale, so the settled page includes the trial button and
+    // price lines.
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => [{ tier: 'starter', label: 'Starter', priceCents: 9900, seatLimit: 5, trialDays: 14 }],
+    } as Response);
+    const { container, findByTestId, getByRole } = render(createElement(SwitchingPage));
+    await findByTestId('starting-price');
+    getByRole('link', { name: 'Start your free trial' });
+    getByRole('link', { name: 'Talk to us about your move' });
+    const text = container.textContent ?? '';
+    expectClean('switching page', text);
+    expect(text).not.toMatch(RECORDS_RULE);
+    expectClean('switching description', String(switchingMetadata.description));
   });
 });

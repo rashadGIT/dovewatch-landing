@@ -9,6 +9,8 @@ import FeaturesPage from '@/app/features/page';
 import WhyDoveWatchPage from '@/app/why-dovewatch/page';
 import PricingPage from '@/app/pricing/page';
 import TourPage from '@/app/tour/page';
+import SwitchingPage from '@/app/switching/page';
+import { Footer } from '@/components/footer';
 import ContactPage from '@/app/contact/page';
 import { TOUR_STEPS } from '@/content/tour';
 import { appLinks } from '@/lib/app-links';
@@ -113,6 +115,36 @@ describe('signups closed', () => {
     expect(screen.getByTestId('signups-closed')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 2, name: "That's the tour" })).toHaveFocus();
     expectNoSignupCopy(container);
+  });
+
+  it('replaces the whole switching page with the closed notice', () => {
+    const { container } = render(<SwitchingPage />);
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Switching to DoveWatch' })).toBeInTheDocument();
+    expect(screen.getByTestId('signups-closed')).toBeInTheDocument();
+    expect(screen.queryByTestId('switching-included')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('switching-request')).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /your move/i })).not.toBeInTheDocument();
+    expectNoSignupCopy(container);
+  });
+
+  it.each([
+    ['footer', Footer],
+    ['pricing page', PricingPage],
+    ['Why page', WhyDoveWatchPage],
+  ])('hides the link to the switching page in the %s', (_name, Component) => {
+    const { container } = render(<Component />);
+    expect(container.querySelector('a[href="/switching"]')).toBeNull();
+  });
+
+  it('keeps the closed contact page for the switching topic', () => {
+    window.history.pushState({}, '', '/contact?topic=switching');
+    const { container } = render(<ContactPage />);
+    window.history.pushState({}, '', '/');
+
+    expect(container.querySelector('form')).toBeNull();
+    expect(screen.getByRole('heading', { level: 1, name: 'Contact' })).toBeInTheDocument();
+    expect(container.textContent).not.toContain('your move');
   });
 
   it('replaces the contact form with the closed line and a support address', () => {

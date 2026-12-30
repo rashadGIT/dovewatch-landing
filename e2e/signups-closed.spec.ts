@@ -18,7 +18,7 @@ for (const size of SIZES) {
       await page.getByRole('button', { name: 'Decline' }).click();
     });
 
-    for (const route of ['/', '/features', '/why-dovewatch', '/about', '/pricing', '/contact', '/tour']) {
+    for (const route of ['/', '/features', '/why-dovewatch', '/about', '/pricing', '/switching', '/contact', '/contact?topic=switching', '/tour']) {
       test(`${route} asks nobody to sign up`, async ({ page }) => {
         await page.goto(route);
         await page.waitForLoadState('networkidle');
@@ -27,7 +27,9 @@ for (const size of SIZES) {
         await expect(banner.getByRole('link', { name: /sign in/i })).toHaveCount(1);
         await expect(page.getByRole('link', { name: /free trial/i })).toHaveCount(0);
 
-        if (route === '/contact') {
+        await expect(page.locator('a[href="/switching"]')).toHaveCount(0);
+
+        if (route.startsWith('/contact')) {
           await expect(page.locator('form')).toHaveCount(0);
           const mail = page.getByRole('link', { name: 'support@dovewatch.com' });
           await expect(mail).toHaveAttribute('href', 'mailto:support@dovewatch.com');
@@ -47,7 +49,7 @@ for (const size of SIZES) {
         );
         expect(overflow).toBeLessThanOrEqual(0);
         if (SHOTS) {
-          const slug = route === '/' ? 'home' : route.slice(1);
+          const slug = route === '/' ? 'home' : route.slice(1).replace(/\?topic=/, '-');
           await page.screenshot({ path: `${SHOTS}/closed-${slug}-${size.name}.png`, fullPage: true });
         }
       });

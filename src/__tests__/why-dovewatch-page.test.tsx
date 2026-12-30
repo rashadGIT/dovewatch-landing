@@ -66,6 +66,19 @@ describe('WhyDoveWatchPage', () => {
     expect(within(card).getByRole('link', { name: "How we're owned" })).toHaveAttribute('href', '/about');
   });
 
+  it('links to how switching works on its own line under the cards (Law 39)', () => {
+    render(<WhyDoveWatchPage />);
+
+    const line = screen.getByTestId('why-switching');
+    const link = within(line).getByRole('link', {
+      name: 'Moving from another system? How switching works',
+    });
+    expect(link).toHaveAttribute('href', '/switching');
+    expect(link.className).toMatch(/min-h-11/);
+    expect(line.previousElementSibling).toContainElement(screen.getByTestId('independence-card'));
+    expect(line.previousElementSibling).not.toContainElement(link);
+  });
+
   it('claims nothing that is not live: no state rules, no compliance', () => {
     const { container } = render(<WhyDoveWatchPage />);
 

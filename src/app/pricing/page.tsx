@@ -7,6 +7,7 @@ import { RecordsStayYours } from '@/components/records-stay-yours';
 import { Testimonials } from '@/components/testimonials';
 import { appLinks } from '@/lib/app-links';
 import { signupsClosed } from '@/lib/signups';
+import { SWITCHING_PATH, SWITCHING_PRICING } from '@/lib/switching-copy';
 
 export const metadata: Metadata = {
   title: 'Pricing',
@@ -31,6 +32,17 @@ export default function PricingPage() {
       <PricingPlans />
       <Testimonials placement="pricing" className="mt-10" />
       <RecordsStayYours className="mt-10" />
+      {!signupsClosed() && (
+        <p data-testid="pricing-switching" className="mt-4 text-sm text-foreground/80">
+          {SWITCHING_PRICING.question}{' '}
+          <Link
+            href={SWITCHING_PATH}
+            className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {SWITCHING_PRICING.link}
+          </Link>
+        </p>
+      )}
       {/* The closed notice above already carries the sign-in link. */}
       {!signupsClosed() && (
         <p className="mt-6 text-sm text-muted-foreground">
