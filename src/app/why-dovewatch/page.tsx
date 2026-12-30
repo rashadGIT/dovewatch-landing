@@ -6,6 +6,8 @@ import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
 import { OG_BASE } from '@/lib/seo';
 import { OWNERSHIP_SHORT } from '@/lib/ownership';
+import { signupsClosed } from '@/lib/signups';
+import { SWITCHING_PATH, SWITCHING_WHY_LINK } from '@/lib/switching-copy';
 
 const TITLE = 'Why DoveWatch';
 const DESCRIPTION =
@@ -84,6 +86,18 @@ export default function WhyDoveWatchPage() {
           </p>
         </Card>
       </div>
+      {/* On its own line, so it doesn't read as a comparison beside a card.
+          Law 29: nobody is moving in once signups close. */}
+      {!signupsClosed() && (
+        <p data-testid="why-switching" className="mt-4">
+          <Link
+            href={SWITCHING_PATH}
+            className="inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-2 hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          >
+            {SWITCHING_WHY_LINK}
+          </Link>
+        </p>
+      )}
       <div className="mt-12">
         <TrialCta placement="why_dovewatch" />
       </div>

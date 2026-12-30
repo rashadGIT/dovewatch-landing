@@ -216,3 +216,113 @@ describe('ContactSalesForm walkthrough topic', () => {
     expect(trackEvent).toHaveBeenCalledWith('contact_sales_submit', undefined);
   });
 });
+
+describe('ContactSalesForm switching topic (Law 39)', () => {
+  beforeEach(() => (trackEvent as jest.Mock).mockClear());
+  afterEach(() => window.history.pushState({}, '', '/contact'));
+
+  async function fillAndSend(submit: string, system?: string) {
+    const user = userEvent.setup();
+    await user.type(screen.getByLabelText('Your name'), 'Jane Doe');
+    await user.type(screen.getByLabelText('Work email'), 'jane@example.com');
+    await user.type(screen.getByLabelText('Funeral home name'), 'Doe FH');
+    const count = screen.getByLabelText('Number of locations');
+    if (!(count as HTMLInputElement).value) await user.type(count, '2');
+    if (system) await user.selectOptions(screen.getByLabelText(/what do you use today/i), system);
+    if (system === 'other') await user.type(screen.getByLabelText('Which software?'), 'Home grown');
+    await user.click(screen.getByRole('button', { name: submit }));
+  }
+
+  const switchingLink = () =>
+    screen.queryByRole('link', { name: /Switching from another system\? See how moving your records works/ });
+
+  it('retitles the page and pre-fills the message and location count', async () => {
+    window.history.pushState({}, '', '/contact?topic=switching');
+    render(
+      <>
+        <ContactHeading />
+        <ContactSalesForm />
+      </>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'Talk to us about your move' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText('Switching to DoveWatch')).toBeInTheDocument();
+    expect(screen.queryByText('Enterprise plan')).not.toBeInTheDocument();
+    expect(screen.getByText(/how far back your cases go/)).toHaveTextContent(
+      "Tell us what you use today and how far back your cases go. We'll reply within one business day.",
+    );
+    expect(screen.getByLabelText(/anything else we should know/i)).toHaveValue(
+      "We'd like help moving our records to DoveWatch.\nOur cases go back to: ",
+    );
+    expect(screen.getByLabelText('Number of locations')).toHaveValue(1);
+    expect(screen.getByRole('button', { name: 'Send' })).toBeInTheDocument();
+    expect(screen.queryByLabelText(/link to your price list/i)).not.toBeInTheDocument();
+  });
+
+  it('falls back to the default copy for an unknown topic', async () => {
+    window.history.pushState({}, '', '/contact?topic=nonsense');
+    render(
+      <>
+        <ContactHeading />
+        <ContactSalesForm />
+      </>,
+    );
+
+    expect(screen.getByRole('heading', { level: 1, name: 'Contact sales' })).toBeInTheDocument();
+    expect(screen.getByText('Enterprise plan')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Send to sales' })).toBeInTheDocument();
+    expect(screen.getByLabelText(/anything else we should know/i)).toHaveValue('');
+    expect(screen.getByLabelText('Number of locations')).toHaveValue(null);
+  });
+
+  it('never posts the topic, tracks it, and returns to /switching without the extra link', async () => {
+    window.history.pushState({}, '', '/contact?topic=switching');
+    const fetchMock = jest.fn().mockResolvedValue({ ok: true });
+    global.fetch = fetchMock;
+    render(<ContactSalesForm />);
+    await screen.findByRole('button', { name: 'Send' });
+
+    await fillAndSend('Send', 'osiris');
+
+    await screen.findByText("Thanks. We'll email you within one business day to plan your move.");
+    expect(screen.getByRole('link', { name: 'Back to how switching works' })).toHaveAttribute(
+      'href',
+      '/switching',
+    );
+    expect(screen.getByRole('link', { name: /^Back to/ })).toHaveClass('inline-flex', 'min-h-11');
+    expect(screen.queryByRole('link', { name: 'Back to pricing' })).not.toBeInTheDocument();
+    expect(switchingLink()).not.toBeInTheDocument();
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).not.toHaveProperty('topic');
+    expect(trackEvent).toHaveBeenCalledWith('contact_sales_submit', { topic: 'switching' });
+  });
+
+  describe.each([
+    ['the plain form', '/contact', 'Send to sales', 'Request received'],
+    ['the walkthrough form', '/contact?topic=walkthrough', 'Request my walkthrough', 'Walkthrough requested'],
+  ])('success link on %s', (_name, url, submit, heading) => {
+    it.each([
+      ['osiris', true],
+      ['other', true],
+      ['paper_spreadsheets', false],
+      [undefined, false],
+    ])('for "%s" is shown: %s', async (system, shown) => {
+      window.history.pushState({}, '', url);
+      global.fetch = jest.fn().mockResolvedValue({ ok: true });
+      render(<ContactSalesForm />);
+      await screen.findByRole('button', { name: submit });
+
+      await fillAndSend(submit, system);
+      await screen.findByRole('heading', { name: heading });
+      expect(screen.getByRole('link', { name: /^Back to/ })).toHaveClass('inline-flex', 'min-h-11');
+
+      if (shown) {
+        expect(switchingLink()).toHaveAttribute('href', '/switching');
+        expect(switchingLink()!.className).toMatch(/min-h-11/);
+      } else {
+        expect(switchingLink()).not.toBeInTheDocument();
+      }
+    });
+  });
+});

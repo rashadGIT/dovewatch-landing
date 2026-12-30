@@ -77,4 +77,49 @@ describe('TrialCta', () => {
     expect(screen.queryByRole('link', { name: 'Get a 15-minute walkthrough' })).not.toBeInTheDocument();
     expect(screen.queryByTestId('starting-price')).not.toBeInTheDocument();
   });
+
+  it('keeps "Talk to us about your move" when there are no plans', async () => {
+    global.fetch = jest.fn().mockResolvedValue({ ok: true, json: async () => [] } as Response);
+    render(<TrialCta placement="switching" lead="switching" hideRecordsLine />);
+
+    await waitForElementToBeRemoved(() => screen.queryByRole('link', { name: 'Start your free trial' }));
+    expect(screen.getByRole('link', { name: 'Talk to us about your move' })).toHaveAttribute(
+      'href',
+      '/contact?topic=switching',
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+  });
+
+  // Law 39: the two props only change the switching page.
+  it('leads with the move, then the trial, on the switching page', async () => {
+    const user = userEvent.setup();
+    render(<TrialCta placement="switching" lead="switching" hideRecordsLine />);
+
+    const links = screen.getAllByRole('link');
+    expect(links.slice(0, 2).map((link) => link.textContent)).toEqual([
+      'Talk to us about your move',
+      'Start your free trial',
+    ]);
+    expect(links[0]).toHaveAttribute('href', '/contact?topic=switching');
+    expect(links[0]!.className).toMatch(/bg-primary/);
+    expect(links[0]!.className).toMatch(/min-h-11/);
+    expect(links[1]!.className).toMatch(/border-border/);
+    expect(screen.queryByRole('link', { name: /walkthrough/i })).not.toBeInTheDocument();
+    expect(screen.queryByTestId('trial-records-line')).not.toBeInTheDocument();
+    await screen.findByTestId('starting-price');
+
+    await user.click(links[0]!);
+    expect(trackEvent).toHaveBeenCalledWith('switching_contact_click', { placement: 'switching' });
+  });
+
+  it('keeps the trial button solid and first, with the records line, by default', async () => {
+    render(<TrialCta placement="hero" />);
+
+    const trial = screen.getByRole('link', { name: 'Start your free trial' });
+    expect(screen.getAllByRole('link')[0]).toBe(trial);
+    expect(trial.className).toMatch(/bg-primary/);
+    expect(screen.queryByRole('link', { name: /your move/i })).not.toBeInTheDocument();
+    expect(screen.getByTestId('trial-records-line')).toBeInTheDocument();
+    await screen.findByTestId('starting-price');
+  });
 });
