@@ -6,6 +6,7 @@ import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
 import { PriceListPreview } from '@/components/price-list-preview';
 import { FoundingOffer } from '@/components/founding-offer';
+import { Testimonials } from '@/components/testimonials';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 import { OWNERSHIP_SHORT, WHAT_WE_DONT_SELL } from '@/lib/ownership';
 import { signupsClosed } from '@/lib/signups';
@@ -154,6 +155,8 @@ export default function HomePage() {
           </Link>
         </Section>
       </div>
+
+      <Testimonials placement="home" />
 
       {!signupsClosed() && (
         <section className="border-t border-border bg-secondary/50">

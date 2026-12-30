@@ -132,7 +132,8 @@ describe('HomePage', () => {
     render(<HomePage />);
 
     expect(await screen.findAllByRole('link', { name: '$99 a month' })).toHaveLength(2);
-    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+    // Plans, the founding offer and the home page's quotes.
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(3));
     await new Promise((resolve) => setTimeout(resolve, 0));
     expect(screen.queryByTestId('founding-offer')).not.toBeInTheDocument();
   });

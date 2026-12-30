@@ -4,6 +4,7 @@ import { Section } from '@/components/ui/section';
 import { PricingPlans, PricingTrialNote } from '@/components/pricing-plans';
 import { FoundingOffer } from '@/components/founding-offer';
 import { RecordsStayYours } from '@/components/records-stay-yours';
+import { Testimonials } from '@/components/testimonials';
 import { appLinks } from '@/lib/app-links';
 import { signupsClosed } from '@/lib/signups';
 
@@ -28,6 +29,7 @@ export default function PricingPage() {
       <PricingTrialNote />
       <FoundingOffer placement="pricing" className="mt-6" />
       <PricingPlans />
+      <Testimonials placement="pricing" className="mt-10" />
       <RecordsStayYours className="mt-10" />
       {/* The closed notice above already carries the sign-in link. */}
       {!signupsClosed() && (

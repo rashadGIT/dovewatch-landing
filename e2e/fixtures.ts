@@ -52,6 +52,15 @@ export const test = base.extend<{ plansStub: void }>({
           body: JSON.stringify(FOUNDING_OFFER_CLOSED),
         }),
       );
+      // Customer quotes (src/lib/testimonials-api.ts) default to none, so no spec
+      // calls production. A spec's own page.route takes precedence.
+      await page.route('**/testimonials/public?*', (route) =>
+        route.fulfill({
+          contentType: 'application/json',
+          headers: { 'access-control-allow-origin': '*' },
+          body: JSON.stringify({ quotes: [] }),
+        }),
+      );
       await use();
     },
     { auto: true },
