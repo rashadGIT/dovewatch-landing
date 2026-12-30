@@ -4,6 +4,7 @@ import { LayoutList, Building2, Globe, MessageCircle } from 'lucide-react';
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
+import { Testimonials } from '@/components/testimonials';
 import { OG_BASE } from '@/lib/seo';
 import { OWNERSHIP_SHORT } from '@/lib/ownership';
 import { signupsClosed } from '@/lib/signups';
@@ -98,6 +99,7 @@ export default function WhyDoveWatchPage() {
           </Link>
         </p>
       )}
+      <Testimonials placement="why" className="mt-12" />
       <div className="mt-12">
         <TrialCta placement="why_dovewatch" />
       </div>

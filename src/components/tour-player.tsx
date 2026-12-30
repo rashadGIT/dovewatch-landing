@@ -9,6 +9,8 @@ import { appLinks } from '@/lib/app-links';
 import { trackEvent } from '@/lib/analytics';
 import { signupsClosed } from '@/lib/signups';
 import { SignupsClosedNotice } from '@/components/signups-closed';
+import { QuoteCard, useTestimonials } from '@/components/testimonials';
+import type { PublicQuote } from '@/lib/testimonials-api';
 import { formatPrice } from '@/lib/plans-api';
 import { TOUR_STEPS, type TourStep } from '@/content/tour';
 
@@ -86,6 +88,12 @@ export function TourPlayer() {
   const atEnd = index === TOTAL;
   const { loading: plansLoading, startingCents, trialDays, noPlans } = usePlanSummary();
   const closed = signupsClosed();
+  // Fetched on mount, so the quote is in place before the end card is reached.
+  const [quote] = useTestimonials('tour');
+  // Frozen on entering the end card, so a late response can't push it around.
+  const [endQuote, setEndQuote] = useState<PublicQuote | null | undefined>(undefined);
+  if (atEnd && endQuote === undefined) setEndQuote(quote ?? null);
+  if (!atEnd && endQuote !== undefined) setEndQuote(undefined);
   const step = atEnd ? null : TOUR_STEPS[index];
 
   const go = (next: number) => {
@@ -203,6 +211,11 @@ export function TourPlayer() {
                   </>
                 )}
               </div>
+              {endQuote && (
+                <div data-testid="tour-testimonial" className="mb-4 mt-5 border-t border-border pt-5">
+                  <QuoteCard quote={endQuote} compact />
+                </div>
+              )}
             </>
           )}
           <button
