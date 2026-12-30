@@ -10,6 +10,7 @@ import { createElement } from 'react';
 import * as ownership from '@/lib/ownership';
 import * as aboutCopy from '@/lib/about-copy';
 import * as recordsCopy from '@/lib/records-copy';
+import * as testimonialsCopy from '@/lib/testimonials-copy';
 import PricingPage from '@/app/pricing/page';
 import AboutPage, { metadata as aboutMetadata } from '@/app/about/page';
 import HomePage from '@/app/page';
@@ -98,6 +99,16 @@ describe('Law 20 ownership copy guard', () => {
       expectClean('records-copy.ts', text);
       // Records, not "data" or "export" (research: docs/research/2026-12-26-law11-leaving).
       expect(text).not.toMatch(/\b(data|exports?|migration)\b/i);
+    }
+  });
+
+  it('every testimonial copy string (Law 43) is clean', () => {
+    const texts = Object.values(testimonialsCopy).flatMap((value) =>
+      typeof value === 'string' ? [value] : typeof value === 'object' ? Object.values(value) : [],
+    );
+    expect(texts.length).toBeGreaterThanOrEqual(31);
+    for (const text of texts) {
+      expectClean('testimonials-copy.ts', String(text));
     }
   });
 
