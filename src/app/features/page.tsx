@@ -11,6 +11,7 @@ import {
 import { Section } from '@/components/ui/section';
 import { Card } from '@/components/ui/card';
 import { TrialCta } from '@/components/trial-cta';
+import { NotYet } from '@/components/not-yet';
 
 export const metadata: Metadata = {
   title: 'Features',
@@ -82,6 +83,7 @@ export default function FeaturesPage() {
           </Card>
         ))}
       </div>
+      <NotYet className="mt-12 border-t border-border pt-12" />
       <div className="mt-12">
         <TrialCta placement="features" />
       </div>

@@ -7,6 +7,7 @@ import { TrialCta } from '@/components/trial-cta';
 import { PriceListPreview } from '@/components/price-list-preview';
 import { FoundingOffer } from '@/components/founding-offer';
 import { Testimonials } from '@/components/testimonials';
+import { NotYet } from '@/components/not-yet';
 import { SITE_DESCRIPTION } from '@/lib/seo';
 import { OWNERSHIP_SHORT, WHAT_WE_DONT_SELL } from '@/lib/ownership';
 import { signupsClosed } from '@/lib/signups';
@@ -107,6 +108,10 @@ export default function HomePage() {
           </Link>
         </div>
       </Section>
+
+      <div className="border-t border-border">
+        <NotYet className="mx-auto w-full max-w-5xl px-6 py-16" />
+      </div>
 
       <Section className="border-t border-border">
         <div className="grid items-center gap-10 md:grid-cols-2 md:gap-12">
