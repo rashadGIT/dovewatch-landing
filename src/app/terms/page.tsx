@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/terms' },
 };
 
-const LAST_UPDATED = 'November 28, 2026';
+const LAST_UPDATED = 'December 25, 2026';
 
 // Draft terms written from how the product actually works (billing,
 // Stripe Connect, QuickBooks, retention). Have counsel review before relying
@@ -90,6 +90,49 @@ const SECTIONS: LegalSection[] = [
     ),
   },
   {
+    id: 'founding-discount',
+    title: 'Founding discount',
+    body: (
+      <>
+        <p>
+          We offer the founding discount to the first 25 homes that claim a spot. The offer ends
+          when all 25 spots are taken or on June 30, 2027 at 11:59 pm Central, whichever comes
+          first. Once the offer closes it isn&rsquo;t extended or reopened. It applies to
+          self-service Starter and Growth plans, not to plans managed by DoveWatch.
+        </p>
+        <ul className="list-disc space-y-2 pl-6">
+          <li>
+            The discount is 25% of your Starter or Growth plan&rsquo;s then-current list price.
+            List prices may change as described under{' '}
+            <a href="#billing">Trials, subscriptions, and billing</a>; the 25% stays the same.
+          </li>
+          <li>
+            It follows plan changes: it stays when you move between Starter and Growth or between
+            monthly and yearly billing.
+          </li>
+          <li>
+            It ends when a cancellation takes effect, at the end of the current billing period, and
+            isn&rsquo;t restored if you subscribe again later.
+          </li>
+          <li>
+            A spot is claimed when your trial subscription starts while a spot is open. Spots held
+            by trials that end without a payment reopen while the offer is still running.
+          </li>
+          <li>
+            &ldquo;Paid&rdquo; means a billed invoice, even one covered by referral credit. Once a
+            home has paid, its spot stays taken.
+          </li>
+          <li>
+            It doesn&rsquo;t combine with discount codes. It can be used with a trial-length offer,
+            such as a longer promotional or referral trial.
+          </li>
+          <li>Referral credits stay at one month&rsquo;s list price.</li>
+          <li>The discount applies before tax. Refund terms are unchanged.</li>
+        </ul>
+      </>
+    ),
+  },
+  {
     id: 'payments',
     title: 'Payments from families',
     body: (
@@ -143,7 +186,7 @@ const SECTIONS: LegalSection[] = [
           technical, and physical safeguards appropriate to its sensitivity.
         </p>
         <p>
-          Deleted records can be recovered for 90 days, after which they may be archived to support
+          A deleted case can be restored for 90 days, after which it may be archived to support
           record-retention obligations and later permanently deleted. You can export your Customer
           Data from Settings at any time, including for 30 days after a cancellation takes effect,
           during which the account is read-only. How we handle personal information is described in

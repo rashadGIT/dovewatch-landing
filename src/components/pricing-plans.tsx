@@ -4,11 +4,27 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { Check } from 'lucide-react';
 import { ButtonLink } from '@/components/ui/button';
 import { appLinks } from '@/lib/app-links';
-import { getPlans, type PlanCatalogEntry } from '@/lib/plans-api';
+import { formatPrice, getPlans, type PlanCatalogEntry } from '@/lib/plans-api';
+import { usePlanSummary } from '@/components/starting-price';
+import { SignupsClosedNotice } from '@/components/signups-closed';
+import { signupsClosed } from '@/lib/signups';
 import { trackEvent } from '@/lib/analytics';
+import { TRIAL_RECORDS_LINE } from '@/lib/records-copy';
 
-function formatPrice(cents: number): string {
-  return `$${(cents / 100).toFixed(0)}`;
+// The honest terms, right under the heading: the length comes from the API.
+export function PricingTrialNote() {
+  return signupsClosed() ? null : <TrialNote />;
+}
+
+function TrialNote() {
+  const { loading, trialDays, noPlans } = usePlanSummary();
+  if (noPlans) return null;
+  return (
+    <p className="mx-auto mt-4 min-h-16 max-w-xl text-sm font-medium text-foreground sm:min-h-10">
+      {!loading &&
+        `Starter and Growth both start with a ${trialDays}-day free trial. We'll ask for a card to start; you won't be charged until the trial ends.`}
+    </p>
+  );
 }
 
 function FeatureLine({ children }: { children: ReactNode }) {
@@ -24,6 +40,10 @@ function FeatureLine({ children }: { children: ReactNode }) {
 // same live GET /signup/plans data — so this site's pricing page shows real,
 // current tiers instead of a static copy that drifts out of sync.
 export function PricingPlans() {
+  return signupsClosed() ? <SignupsClosedNotice className="mt-10" /> : <PlanCards />;
+}
+
+function PlanCards() {
   const [plans, setPlans] = useState<PlanCatalogEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -39,7 +59,7 @@ export function PricingPlans() {
         <p className="text-sm text-muted-foreground">
           Plans are taking a moment to load.
         </p>
-        <ButtonLink href={appLinks.pricing} className="mt-4" external newTab>
+        <ButtonLink href={appLinks.pricing} className="mt-4 min-h-11" external>
           See plans &amp; pricing
         </ButtonLink>
       </div>
@@ -55,6 +75,9 @@ export function PricingPlans() {
       </div>
     );
   }
+
+  // No plans on sale: no cards at all, Enterprise included.
+  if (plans.length === 0) return null;
 
   return (
     <div className="mt-10 grid gap-4 sm:grid-cols-3">
@@ -83,17 +106,24 @@ export function PricingPlans() {
           <ul className="mt-3 space-y-1.5 text-sm text-foreground">
             <FeatureLine>Up to {plan.seatLimit} seats</FeatureLine>
             <FeatureLine>Unlimited cases</FeatureLine>
-            {plan.tier === 'growth' && <FeatureLine>All compliance packs included</FeatureLine>}
+            {plan.features?.map((feature) => (
+              <FeatureLine key={feature}>{feature}</FeatureLine>
+            ))}
           </ul>
           <ButtonLink
             href={appLinks.planSignup(plan.tier)}
-            className="mt-5"
-            external
-            newTab
-            onClick={() => trackEvent('plan_select_click', { tier: plan.tier })}
+            className="mt-5 min-h-11"
+            onClick={() => {
+              trackEvent('plan_select_click', { tier: plan.tier });
+              trackEvent('trial_start_click', { placement: 'pricing_card', tier: plan.tier });
+            }}
           >
-            Select {plan.label}
+            Start free trial
+            <span className="sr-only"> on {plan.label}</span>
           </ButtonLink>
+          <p data-testid="trial-records-line" className="mt-2 text-xs leading-5 text-muted-foreground">
+            {TRIAL_RECORDS_LINE}
+          </p>
         </div>
       ))}
 
@@ -109,9 +139,13 @@ export function PricingPlans() {
           <FeatureLine>Dedicated onboarding</FeatureLine>
           <FeatureLine>Priority support</FeatureLine>
         </ul>
-        <ButtonLink href="/contact" variant="outline" className="mt-5">
+        <ButtonLink href="/contact" variant="outline" className="mt-5 min-h-11">
           Contact Sales
         </ButtonLink>
+        {/* Same height as the records line under the trial buttons, so all three buttons line up side by side. */}
+        <p aria-hidden="true" className="invisible mt-2 hidden text-xs leading-5 sm:block">
+          {TRIAL_RECORDS_LINE}
+        </p>
       </div>
     </div>
   );
