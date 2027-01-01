@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import FeaturesPage, { metadata } from '@/app/features/page';
 import { resetPlansCache } from '@/lib/plans-api';
+import { NOT_YET_HEADING } from '@/components/not-yet';
 
 describe('FeaturesPage', () => {
   beforeEach(() => {
@@ -24,7 +25,11 @@ describe('FeaturesPage', () => {
     expect(
       screen.getByRole('heading', { level: 1, name: 'What DoveWatch does' }),
     ).toBeInTheDocument();
-    const cardHeadings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent);
+    // The cards only: the "not yet" section below them has its own heading.
+    const cardHeadings = screen
+      .getAllByRole('heading', { level: 2 })
+      .map((h) => h.textContent)
+      .filter((text) => text !== NOT_YET_HEADING);
     expect(cardHeadings.slice(0, 2)).toEqual(['Required-step checklists', 'Veteran steps']);
     expect(cardHeadings.at(-1)).toBe('Grief follow-ups');
   });
